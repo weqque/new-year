@@ -195,14 +195,14 @@ function pine(x,y,h,snow=true,festive=false,green=false){
   }
   if(festive){glow(x,y-h+6,15,'#ffbc47ac');line(x-4,y-h+6,x+4,y-h+6,gold,2);line(x,y-h+1,x,y-h+11,cream,2)}
 }
-function winterSky(t){
+function winterSky(t,moonX=390){
   fade(0,160,'0b1332','436599')
   for(let i=0;i<200;i++){
     const x=rand(480),y=rand(145)
     box(x,y,1,1,i%4?'#a0b7df88':'#fff4d8')
     if(i%19===0){glow(x,y,5,'#94d4f67a');box(x-1,y,3,1,cream);box(x,y-1,1,3,cream)}
   }
-  glow(390,45,62,'#badcfe65');oval(390,45,15,15,'#fff1c9');oval(396,40,14,14,'#233958')
+  glow(moonX,45,62,'#badcfe65');oval(moonX,45,15,15,'#fff1c9');oval(moonX+6,40,14,14,'#233958')
   for(let j=0;j<3;j++)for(let x=0;x<480;x++){
     let y=127+12*j+sin(x/43+j)*12+sin(x/12)*5+rand(4)
     box(x,y,1,70,['#466394','#314773','#172849'][j])
@@ -229,12 +229,58 @@ function house(x,y,w,h){
   }
   for(let i=0;i<w;i+=6)box(x+i,y,2,2,i%4?gold:'#fff1bc')
 }
+// The title shows the full side elevation, beyond the January scene's crop.
+function titleHouse(t){
+  oval(326,188,119,10,'#4e6493')
+  poly('#797d96',224,110,282,92,282,197,224,182)
+  for(let j=0;j<18;j++)line(224,112+j*4,282,99+j*5,'#60647e')
+  box(224,111,4,71,'#493747')
+  warmWindow(235,127,12,22);warmWindow(259,121,14,26)
+  // Cream siding, with a triangular gable centred above the two windows.
+  poly('#d6c6b6',282,96,344,23,406,96,406,187,282,197)
+  for(let y=34;y<194;y+=5){
+    const inset=Math.max(0,r((96-y)*.85))
+    line(282+inset,y,406-inset,y-r((y-28)*.05),'#a2969b')
+  }
+  box(280,95,5,101,'#583b47');box(402,91,5,97,'#583b47')
+  // Each standing seam runs the whole way from the ridge to the eave.
+  poly('#512c41',277,41,344,22,279,99,215,116)
+  for(let j=0;j<9;j++){
+    const u=j/9
+    line(277+67*u,41-19*u,215+64*u,116-17*u,'#863d50',3)
+    line(277+67*u,41-19*u,215+64*u,116-17*u,'#ab5560')
+  }
+  line(216,115,279,98,'#3b283d',5)
+  line(216,113,279,96,'#bfd6f1',3)
+  line(277,39,344,20,'#d7eaff',5)
+  for(const d of [-1,1]){
+    line(343,22,343+d*67,97,'#4d293c',7)
+    line(344,20,344+d*67,95,'#edf6ff',4)
+  }
+  warmWindow(318,71,20,24);warmWindow(357,73,17,21)
+  box(298,119,48,74,'#473643');box(301,123,42,68,'#614552')
+  for(let j=0;j<11;j++)box(301,125+j*6,42,2,'#382b3e')
+  box(362,123,30,57,'#422c3a');warmWindow(369,130,15,20)
+  box(385,161,3,3,gold)
+  poly('#603648',348,108,406,102,429,117,359,124)
+  poly('#e2f1ff',346,105,406,99,430,114,359,120)
+  for(const x of [359,421])box(x,119,5,63,'#69404a')
+  for(let j=0;j<3;j++){
+    box(353-j*3,178+j*5,77+j*5,5,'#54516b')
+    box(353-j*3,178+j*5,77+j*5,2,'#d7efff')
+  }
+  garland(217,118,280,101,t,2)
+  garland(281,100,345,26,t,0);garland(345,26,409,99,t,0)
+  garland(359,123,427,117,t)
+  glow(390,135,36,'#ffb95a75')
+  oval(245,185,28,5,'#c7dcf8')
+}
 function outside(t){
-  winterSky(t)
+  winterSky(t,405)
   for(let j=0;j<17;j++)pine(j*32,171+rand(8),27+rand(25))
   for(let j=0;j<5;j++)house(j*100-22,149+rand(9),57,29)
-  at(248,15,1,()=>homeFacade(t))
-  pine(449,207,144,true,true);pine(248,205,83)
+  titleHouse(t)
+  pine(449,207,144,true,true);pine(216,198,66)
   pine(11,223,105);pine(43,217,73)
   for(let i=0;i<13;i++){
     box(i*37,193,5,20,'#253953');box(i*37-1,191,7,3,'#d7e6f4')

@@ -37,7 +37,10 @@ function go(n){
     $('article small').textContent=p.date
     $('article p').textContent=p.text
     $('#forward').setAttribute('aria-label',page===pages.length-1?'К началу':'Дальше')
-  }else play.textContent=bookmark?'Продолжить':'Начать'
+  }else{
+    play.textContent=bookmark?'Продолжить':'Начать'
+    $('#restart').hidden=bookmark===0
+  }
   start=performance.now()
   last=-100
   engine?.setScene(p?.mode||'title')
@@ -66,6 +69,7 @@ $('#chapter').onclick=library
 $('#backHome').onclick=()=>go(-1)
 $('#close').onclick=()=>dialog.close()
 play.onclick=()=>go(bookmark)
+$('#restart').onclick=()=>go(0)
 reader.onclick=e=>{
   const b=e.target.closest('button')
   if(b!==$('#chapter'))go(page+(b===$('#previous')?-1:1))
