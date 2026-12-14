@@ -90,30 +90,14 @@ function newYearYard(t){
   family(243,194,1.26,t,true,undefined,1)
 }
 
+// Render the title house at native resolution before fitting it behind the fence.
+const yardHouse=document.createElement('canvas')
+yardHouse.width=240
+yardHouse.height=210
 function homeFacade(t){
-  // Narrow upper gable and covered entry, based on the side view.
-  poly('#737b97',0,54,32,28,64,78,64,193,0,203)
-  poly('#c3b9b2',32,29,138,88,138,178,32,193)
-  for(let y=89;y<190;y+=4)line(34,y,137,y-9,'#81798a')
-  poly('#bfb8b4',32,29,90,24,139,92,32,97)
-  for(let j=0;j<16;j++)line(36,34+4*j,92+3*j,31+4*j,'#9b93a3')
-  poly('#5a3045',-6,29,87,20,28,99,-6,105)
-  for(let j=0;j<9;j++){
-    const x=1+j*10,y=29-j,h=Math.min(75,(x+6)/.74)
-    line(x,y,x-h*.74,y+h,'#7c4050',2)
-  }
-  line(0,27,88,18,'#cee5fc',5)
-  line(28,98,87,19,'#41293a',7);line(30,94,87,18,'#e7f2ff',4)
-  line(87,19,143,93,'#422a3c',6);line(88,17,144,91,'#e1efff',4)
-  box(30,96,5,96,'#553c4b');box(134,88,4,91,'#553c4b')
-  warmWindow(70,62,18,22);warmWindow(101,68,12,16)
-  box(43,117,43,69,'#3b3343');box(46,121,37,63,'#574051')
-  for(let j=0;j<10;j++)box(46,123+j*6,37,1,'#302638')
-  box(99,123,24,53,'#392a38');warmWindow(104,129,14,20)
-  poly('#563247',88,103,143,98,166,115,100,122)
-  poly('#dceeff',86,100,142,95,167,111,100,118)
-  for(let x of [103,158])box(x,116,4,65,'#693b39')
-  for(let j=0;j<3;j++){box(91-j*3,173+j*5,76+j*4,5,'#4e5473');box(91-j*3,172+j*5,76+j*4,2,'#d7efff')}
-  garland(32,97,88,22,t,0);garland(88,22,143,95,t,0);garland(99,120,165,113,t)
-  glow(132,131,38,'#ffb95a75')
+  const dest=ctx
+  ctx=yardHouse.getContext('2d')
+  ctx.clearRect(0,0,240,210)
+  try{at(-204,0,1,()=>titleHouse(t))}finally{ctx=dest}
+  ctx.drawImage(yardHouse,0,38,168,147)
 }
