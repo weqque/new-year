@@ -44,9 +44,20 @@ const ink='#20192c', cream='#ffebce', gold='#ffca70'
 const coats=[['#293859','#445e88','#839fbc'],['#863349','#c35059','#ff9880'],['#245560','#38838a','#85c6bc'],['#724568','#ae648e','#ffa9b1']]
 function person(id,x,y,scale,t,winter=true,pose=0){
   // Origin at the feet. Separate timed poses keep eyes, scarves and hands independent.
+  const outfit=typeof winter==='string'&&winter!=='late'?winter:''
+  const short=outfit&&outfit!=='trail'
+  if(outfit)winter=false
+  const colors={
+    beach:['#ec7759','#fff1d2','#59b8bd','#f2a4b0'],
+    cafe:['#f5f0e2','#69afd7','#88b8bc','#eee9ba'],
+    park:['#688ec9','#f5e3bf','#e9a257','#df778c'],
+    trail:['#77794b','#736766','#554756','#927055'],
+    picnic:['#d23346','#efdbc1','#ab2944','#f2dda2'],
+    flight:['#373b51','#eeeae4','#336678','#a484c6']
+  }
   const [shade,cloth,light]=coats[id], girl=id===3, mom=id===1,dad=id===2
-  const hair=['#733d2f',winter==='late'?'#6c4131':'#c8874e','#865139','#542638'][id]
-  const shine=['#b66d40',winter==='late'?'#a16a49':'#ffce87','#ce9050','#954945'][id]
+  const hair=['#733d2f','#352638','#865139','#542638'][id]
+  const shine=['#b66d40','#69424a','#ce9050','#954945'][id]
   const height=[0,3,-2,5][id]
   at(x,y,scale,()=>{
     oval(0,0,14,2,'#14172c65')
@@ -54,6 +65,10 @@ function person(id,x,y,scale,t,winter=true,pose=0){
       const leg=side*5
       box(leg-4,-14,8,14,ink);box(leg-3,-14,5,10,'#38415a')
       box(leg-4,-4,9,4,ink);box(leg-3,-3,7,2,'#b4b2be')
+    }
+    if(['park','beach'].includes(outfit))for(let side of [-1,1]){
+      box(side*5-3,-9,6,6,'#efaa81')
+      box(side*5-3,-3,7,2,'#63394b')
     }
     const bob=r(sin(t*2+id*2)*.7)
     ctx.translate(0,height+bob)
@@ -65,11 +80,20 @@ function person(id,x,y,scale,t,winter=true,pose=0){
     box(-8,-27,16,15-height,cloth);box(-7,-25,2,12-height,light)
     for(let a=-21;a<-12-height;a+=5)box(-8,a,17,1,shade)
     box(0,-26,1,16-height,ink);box(1,-26,1,15-height,light)
+    if(outfit){
+      box(-9,-27,19,17-height,colors[outfit][id])
+      box(-9,-14-height,19,3,'#20192c39')
+      if(outfit==='trail'||outfit==='cafe'&&dad)
+        for(let i=0;i<21;i++)box((13*i)%16-8,-24+i%11,3,2,i%2?'#36242b60':'#f5dfa465')
+      if(outfit==='beach')for(let i=0;i<4;i++)box(-8,-23+i*3,17,1,'#ffffff8a')
+      if(outfit==='flight')box(-6,-24,13,12,'#faf1ea')
+    }
     for(let d of [-1,1]){
       const raised=pose===1&&d===1
       const end=raised?-33:-15
       line(d*9-3,-25,d*13-3,end,ink,7)
-      line(d*9-2,-25,d*13-2,end,cloth,5)
+      line(d*9-2,-25,d*13-2,end,outfit?colors[outfit][id]:cloth,5)
+      if(short)line(d*11-2,-19,d*13-2,end,'#f7b089',5)
       oval(d*13,end+2,3,3,ink);oval(d*13,end+1,2,2,winter?shade:'#f7b089')
     }
     if(winter){
@@ -93,7 +117,18 @@ function person(id,x,y,scale,t,winter=true,pose=0){
     }
     box(-2,-30,5,1,'#983c43');box(-3,-31,1,1,'#983c43');box(3,-31,1,1,'#983c43')
     if(pose===2&&sin(t*5)>0)box(-2,-31,5,3,'#883441')
-    for(let i=0;i<10;i++){
+    if(mom){
+      box(-13,-49,27,8,hair)
+      for(let d of [-1,1]){
+        box(d<0?-15:12,-44,4,22,ink)
+        box(d<0?-14:12,-45,3,22,hair)
+        box(d*13,-41,1,16,shine)
+      }
+      for(let i=-11;i<12;i++){
+        box(i,-47,1,5+(i%5!==0?1:0),hair)
+        if(i%3===0)box(i,-50+r(i*i/54),1,4,shine)
+      }
+    }else for(let i=0;i<10;i++){
       const dx=-12+i*2.7,dy=-49+r(Math.abs(dx)*.34)+[1,0,-1,1][i%4]
       const curl=girl||!id
       oval(dx,dy,4,curl?6:5,ink);oval(dx,dy+1,4,curl?5:4,hair)

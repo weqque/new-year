@@ -59,19 +59,6 @@ function table(y,food,t){
 }
 function dinner(t,type){
   room(t)
-  if(type==='feast'||type==='sing'){
-    pine(69,155,148,false,true)
-    box(132,40,107,58,ink);box(136,44,99,49,'#462978')
-    for(let i=0;i<22;i++)box(138+4*i,80-9*sin(t*4+i),3,10+9*sin(t*4+i),i%2?'#ff8b89':'#70cef2')
-    glow(180,71,55,'#ac6cf679')
-  }
-  if(type==='sing'){
-    family(292,185,2.1,t,false,[2,1],2)
-    const mx=257+68*(.5-.5*cos(t*1.1));box(mx,119,6,25,ink);oval(mx+3,119,6,6,'#514254')
-    box(310,142,24,12,ink);box(312,144,20,7,'#84add8')
-    dog(292,215-Math.min(1,t/2)*30,1.55,t,r(3*sin(t*1.1)))
-    return
-  }
   if(type==='feast'||type==='toast'){
     guest(105,165,1.55,t,'#51313e','#876798');guest(378,163,1.62,t,'#3b3040','#905036')
   }
@@ -108,53 +95,6 @@ function wheels(x,y,type,s=1){
     }
     box(car?42:29,-24,8,6,cream);glow(car?46:32,-21,19,'#ffcb6688')
   })
-}
-function ocean(t,type){
-  fade(0,120,'3182ba','ffe6ba');fade(111,159,'277ea1','66dacf')
-  for(let i=0;i<35;i++)oval(rand(510),rand(80),8+rand(23),2+rand(4),'#fffae283')
-  for(let x=0;x<480;x++)box(x,96+sin(x/41)*13,1,29,'#3b7479')
-  for(let i=0;i<450;i++)box(rand(480)+sin(t+i)*4,125+rand(114),1+rand(8),1,'#acfff7a6')
-  if(type==='cable'){
-    for(let k=0;k<4;k++){
-      const x=46+k*119
-      line(x,167,x+16,64,'#993b36',4);line(x+32,167,x+16,64,'#c84c3c',4)
-      for(let j=0;j<6;j++)box(x+j*2,157-j*15,32-j*4,2,cream)
-    }
-    line(0,2,480,94,ink,2)
-    for(let i=0;i<4;i++){
-      let x=(i*152+t*12)%608-64,y=x*.19+2
-      box(x,y,2,11,ink);box(x-17,y+10,35,23,ink);box(x-15,y+12,31,13,'#5b9eb4');box(x-15,y+25,31,6,'#c73a43');box(x,y+11,2,16,ink)
-    }
-  }else if(type==='wheel'){
-    const a=292,b=87
-    for(let d of [-1,1])line(a,b,a+d*37,193,'#a73940',5)
-    for(let i=0;i<24;i++){
-      const angle=i*PI/12+t*.11,x=a+cos(angle)*79,y=b+sin(angle)*79
-      line(a,b,x,y,cream);line(x,y,a+cos(angle+PI/12)*79,b+sin(angle+PI/12)*79,'#ee6543',3)
-      box(x-5,y,11,9,ink);box(x-4,y+1,9,6,[gold,'#f46b48','#7bc1db'][i%3])
-    }
-    oval(a,b,11,11,'#f5ad3c');oval(a,b,6,6,cream)
-    family(113,190,1.24,t,false)
-  }else{
-    for(let i=0;i<41;i++)box(0,155+i,480,3,'#f2c487')
-    for(let x of [32,436]){
-      line(x,174,x+17,42,'#71423a',9)
-      for(let i=0;i<15;i++){
-        const dx=cos(i*2.4)*65
-        for(let j=0;j<30;j++)box(x+17+dx*j/30,42+sin(i)*18*j/30-18*sin(j/9)+j*.6,5,6,i%2?'#246452':'#388857')
-      }
-    }
-    if(type==='ride'){
-      box(0,166,480,42,'#505364')
-      for(let j=0;j<2;j++){
-        const x=172+j*133+sin(t+j)*19
-        person(j?0:2,x-6,165,1.26,t,false)
-        for(let d of [-26,26]){oval(x+d,171,11,11,ink);oval(x+d,171,6,6,cream)}
-        box(x-32,148,35,13,'#c44941');box(x-24,143,24,5,ink);box(x,158,24,5,ink)
-        line(x+24,166,x+16,133,ink,5);box(x+9,132,19,4,ink);oval(x+21,139,5,4,cream)
-      }
-    }else family(240,187,1.72,t,false)
-  }
 }
 function city(t,type){
   const wet=type==='bund'||type==='rain'
@@ -229,15 +169,7 @@ function transit(t,type){
     if(type==='train')for(let j=0;j<81;j++)box(x+j+4,80+sin((j+x+t*121)*.08)*11,1,25,'#4d8681')
     box(x,110,92,76,'#273450');box(x+5,118,82,57,'#40557c')
   }
-  if(type==='airport'){
-    box(80,13,320,36,ink);label('ТОЛМАЧЁВО',240,20,19,cream)
-    family(211,186,1.8,t,false,[1,0]);box(315,131,43,50,'#c5553f');box(326,109,20,22,ink);box(329,112,14,19,'#7db0c9')
-  }else if(type==='juice'){
-    family(238,188,1.93,t,false,[0,3])
-    box(219,132,27,32,cream);box(222,141,21,21,'#ff912a')
-    const p=Math.min(t/1.35,1)
-    oval(243+p*27,140-sin(p*PI)*17+p*6,2,3,'#ff9221')
-  }else family(240,189,1.75,t,false)
+  family(240,189,1.75,t,false)
 }
 function scene(mode,t){
   seed=187
@@ -247,25 +179,20 @@ function scene(mode,t){
       room(t);family(243,161,1.5,t,'late');table(146,'buffet',t)
       dog(79,192,1.7,t)
       break
-    case 'cards':case 'feast':case 'toast':case 'sing':case 'rolls':dinner(t,mode);break
-    case 'stuck':case 'rescue':
-      mountain(t,true);wheels(147,175,'quad',1.45)
-      oval(152,178,70,12,'#dfeafa')
-      if(mode==='stuck'){person(0,150,149,1.36,t,true);break}
-      const sled=365+Math.max(0,1-t*.65)*170
-      oval(sled,173,32,8,ink);box(sled-29,161,53,11,'#af392c');line(sled-6,165,sled-18,147,ink,4)
-      line(sled-55,179,sled-21,179,ink,3);line(sled-55,179,sled-62,173,ink,3)
-      family(255,182,1.42,t,true,[0,2])
-      for(let d of [-1,1]){
-        const a=r(10*sin(t*3+d))
-        line(255+d*42,133,255+d*(55+a),176,ink,3)
-        box(250+d*(55+a),175,14,10,'#7f8497')
-      }
-      break
-    case 'plane':case 'juice':case 'airport':case 'train':transit(t,mode);break
-    case 'beach':case 'ride':case 'cable':case 'wheel':ocean(t,mode);break
-    case 'dinner':case 'skewers':kitchen(t,mode);break
-    case 'forest':case 'kolyvan':case 'trail':case 'race':case 'road':case 'wall':case 'grill':
+    case 'cards':case 'feast':case 'sing':meal(t,mode);break
+    case 'toast':case 'rolls':dinner(t,mode);break
+    case 'stuck':case 'rescue':snowTrip(t,mode==='rescue');break
+    case 'airport':terminal(t);break
+    case 'juice':cabin(t);break
+    case 'plane':case 'train':transit(t,mode);break
+    case 'beach':case 'cable':bay(t,mode==='cable');break
+    case 'ride':scooters(t);break
+    case 'wheel':park(t);break
+    case 'dinner':barbecue(t);break
+    case 'skewers':kitchen(t,mode);break
+    case 'kolyvan':foothills(t);break
+    case 'grill':picnic(t);break
+    case 'forest':case 'trail':case 'race':case 'road':case 'wall':
       mountain(t)
       if(mode==='race'){
         box(0,148,480,55,'#935643')
@@ -279,16 +206,13 @@ function scene(mode,t){
           if(i%34===0){box(x-13,40+i,26,24,'#716154');box(x-16,38+i,32,6,ink);box(x-4,47+i,8,11,ink)}
         }
         family(214,191,1.36,t,false)
-      }else if(mode==='grill'){
-        family(238,177,1.49,t,false,[2,0,3]);table(152,'feast',t)
-        for(let j=0;j<7;j++)line(172+j*22,150,184+j*22,183,'#864027',4)
       }else if(mode==='forest'){
         fade(137,95,'709096','b7c8bb')
         for(let i=0;i<150;i++)box(rand(480),140+rand(67),rand(15),1,'#ffdab994')
         pine(84,181,176,false);pine(380,183,164,false)
         family(238,189,1.47,t,'late')
       }else{
-        const ids=mode==='kolyvan'?[2,0]:mode==='trail'?[3,0]:[3,1,2,0]
+        const ids=mode==='trail'?[3,0]:[3,1,2,0]
         if(mode!=='road')wheels(112,173,'quad',1.3)
         family(245,185,1.49,t,mode==='trail',ids)
       }
