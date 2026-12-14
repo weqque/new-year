@@ -233,8 +233,8 @@ function outside(t){
   winterSky(t)
   for(let j=0;j<17;j++)pine(j*32,171+rand(8),27+rand(25))
   for(let j=0;j<5;j++)house(j*100-22,149+rand(9),57,29)
-  house(302,117,127,68)
-  pine(449,207,144,true,true);pine(268,191,91)
+  at(248,15,1,()=>homeFacade(t))
+  pine(449,207,144,true,true);pine(248,205,83)
   pine(11,223,105);pine(43,217,73)
   for(let i=0;i<13;i++){
     box(i*37,193,5,20,'#253953');box(i*37-1,191,7,3,'#d7e6f4')

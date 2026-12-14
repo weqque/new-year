@@ -172,8 +172,8 @@ function scene(mode,t){
     case 'plate':stopover(t);break
     case 'flowers':
       passThrough(t,false);family(233,194,2,t,'cafe',[1,0])
-      for(let i=0;i<29;i++){let x=179+rand(56),y=141+rand(34);oval(x,y,7,6,'#bc9465');oval(x,y-2,6,5,'#fff0c8');box(x,y,3,2,gold)}
-      heart(236,49,2);break
+      roses(t)
+      heart(236,49+2*sin(t*2),2);break
     case 'last':
       sofaView(t,true);family(243,187,1.6,t,'park');dog(381,194,1.55,t)
       heart(236,54+sin(t)*3,2);break
