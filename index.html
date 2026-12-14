@@ -40,6 +40,10 @@ h2{font:bold 2.45cqw Monaco,monospace;margin:0}
 #mixer input{display:block;width:100%;margin:.5cqw 0 1.15cqw;accent-color:#ffc478;cursor:pointer}
 #mixer button{width:100%;padding:.55cqw;border:1px solid #fff1be80}
 #mixer button:focus-visible,#mixer input:focus-visible{outline:2px solid #ffdf97}
+
+#launch{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:1cqw 1.6cqw;background:#ffcf77;color:#34213a;font:bold 1.6cqw Monaco,monospace;box-shadow:0 0 0 .25cqw #372338,0 0 0 .45cqw #ffe3a9,0 .6cqw 0 .45cqw #161127}
+#launch:hover,#launch:focus-visible{background:#ffebb6}
+#stage.portrait nav,#stage.portrait #chapter,#stage.portrait article{display:none}
 </style>
 </head><body>
 <main id="stage">
@@ -59,6 +63,7 @@ h2{font:bold 2.45cqw Monaco,monospace;margin:0}
 <button id="mute">Выключить звук</button>
 </aside>
 <section id="reader" hidden>
+<button id="launch" hidden>✦ Запустить салют</button>
 <button id="chapter"></button>
 <article aria-live="polite">
 <button id="previous" aria-label="Назад">‹</button>
@@ -117,6 +122,7 @@ function person(id,x,y,scale,t,winter=true,pose=0){
   const short=['beach','cafe','park','picnic','summer','white'].includes(outfit)
   if(outfit)winter=false
   const colors={
+    knit:['#9e384b','#3b7476','#3d5074','#a55877'],
     summer:['#ecdfba','#fff4dc','#93c4bd','#eed7d4'],
     city:['#b8c5dd','#f8dfc7','#508b84','#aa708a'],
     white:['#fcf6ec','#f9efd6','#7da8a2','#f7f3ed'],
@@ -161,6 +167,15 @@ function person(id,x,y,scale,t,winter=true,pose=0){
       if(outfit==='trail'||outfit==='cafe'&&dad)
         for(let i=0;i<21;i++)box((13*i)%16-8,-24+i%11,3,2,i%2?'#36242b60':'#f5dfa465')
       if(outfit==='beach')for(let i=0;i<4;i++)box(-8,-23+i*3,17,1,'#ffffff8a')
+      if(outfit==='knit'){
+        box(-8,-24,17,1,'#fff0c1')
+        for(let x=-6;x<=6;x+=6){
+          box(x-1,-21,3,1,cream)
+          box(x,-22,1,3,cream)
+          box(x+3,-21,1,1,gold)
+        }
+        box(-8,-18,17,1,'#f1bd84')
+      }
       if(outfit==='flight')box(-6,-24,13,12,'#faf1ea')
     }
     for(let d of [-1,1]){
@@ -2366,7 +2381,7 @@ function city(t,type){
 function label(text,x,y,size,c){
   ctx.fillStyle=c;ctx.font='bold '+size+'px Verdana';ctx.textBaseline='top';ctx.textAlign='center';ctx.fillText(text,x,y)
 }
-function scene(mode,t){
+function scene(mode,t,saluteTime=null){
   seed=187
   switch(mode){
     case 'title':outside(t);break
@@ -2415,6 +2430,7 @@ function scene(mode,t){
       passThrough(t,false);family(233,194,2,t,'cafe',[1,0])
       roses(t)
       heart(236,49+2*sin(t*2),2);break
+    case 'portrait':familyPortrait(t);break
     case 'last':
       sofaView(t,true);family(243,187,1.6,t,'park');dog(381,194,1.55,t)
       heart(236,54+sin(t)*3,2);break
@@ -2424,10 +2440,7 @@ function scene(mode,t){
     const y=(rand(240)+t*74)%240,x=rand(480)-y*.17
     line(x,y,x-1,y+4,'#eaeaff66')
   }
-  if(mode==='fire'){
-    fireworks(t)
-    glow(245,109,113,'#ffaf5f'+(30+r(28*cos((t-.55)*PI/0.6))).toString(16).padStart(2,'0'))
-  }
+  if(mode==='fire'&&saluteTime!==null)fireworks(saluteTime)
 }
 function heart(x,y,s){
   at(x,y,s,()=>['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,i)=>[...row].forEach((bit,j)=>{if(+bit)box(j-3,i,1,1,'#ff6469')})))
@@ -2438,10 +2451,15 @@ function snow(t){
     box(rand(480)+sin(i+t)*5,y,i%9?1:2,i%9?1:2,i%4?'#f7fbffad':'#fff9e6')
   }
 }
+const fireworkTimes=[0,1.2,2.4,3.6,4.35,5.1]
 function fireworks(t){
-  for(let j=0;j<3;j++){
-    const x=[156,254,369][j],y=[48,42,45][j],p=(t+j*1.2)%3.6
-    const c=['#ff9974','#fff4aa','#73faff'][j]
+  for(const [j,delay] of fireworkTimes.entries()){
+    const p=t-delay
+    if(p<0||p>2.55)continue
+    const x=[156,254,369,174,333,248][j],y=[48,42,45,54,49,39][j]
+    const c=['#ff9974','#fff4aa','#73faff','#ff9bbb','#8edfff','#ffd375'][j]
+    const light=Math.max(0,1-Math.abs(p-.65)*2)
+    if(light)glow(245,109,113,c+r(light*58).toString(16).padStart(2,'0'))
     if(p<.55){line(x,y+72-p*128,x,y+63-p*115,gold,2);continue}
     const u=p-.55
     if(u>2)continue
@@ -2452,6 +2470,42 @@ function fireworks(t){
       line(x+cos(a)*rad,y+sin(a)*rad+u*u*12,x+cos(a)*rad*.87,y+sin(a)*rad*.87+u*u*11,c,i%3?1:2)
       ctx.globalAlpha=1
     }
+  }
+}
+
+// A posed keepsake after the dedication. Everyone shares the same sight line.
+function familyPortrait(t){
+  kitchenView('rolls',t)
+  box(0,0,480,270,'#3b172347')
+  glow(238,71,186,'#ffeaba98')
+  garland(10,14,240,14,t,20)
+  garland(240,14,470,14,t,20)
+  for(const x of [39,441]){
+    pine(x,186,138,false,true,true)
+    glow(x,92,42,'#ffb24e4a')
+  }
+  for(const [id,x,scale] of [[0,122,2.46],[1,200,2.4],[2,280,2.42],[3,359,2.4]]){
+    person(id,x,192,scale,t,'knit')
+  }
+  table(166,'rolls',4)
+  // Three pets on the upholstered bench in front of the dinner table.
+  box(0,217,480,53,'#392b3e')
+  box(0,220,480,39,'#9b6169')
+  for(let x=0;x<480;x+=26){
+    line(x,220,x+26,248,'#ba7980',2)
+    line(x,220,x-26,248,'#7d4d60',2)
+  }
+  box(0,245,480,5,'#663849')
+  kitty(121,242,1.31,t,false,false)
+  kitty(357,242,1.31,t,true,false)
+  dog(240,244,2.46,t)
+  for(const [margin,color] of [[0,'#2e2032'],[3,'#efca8c'],[5,'#492d37'],[9,'#ffebc5']]){
+    const width=480-2*margin,height=270-2*margin
+    box(margin,margin,width,3,color);box(margin,267-margin,width,3,color)
+    box(margin,margin,3,height,color);box(477-margin,margin,3,height,color)
+  }
+  for(const x of [18,462])for(const y of [18,252]){
+    box(x-6,y,13,1,gold);box(x,y-6,1,13,gold);oval(x,y,2,2,cream)
   }
 }
 </script><script>'use strict'
@@ -2610,14 +2664,10 @@ function createSoundscape(ctx){
     const age=now-started
     let what=eventIndex?repeat[soundscapes[mode]]:accents[mode]
     let spacing=11+Math.random()*10,volume=eventIndex?.52:.94
-    if(mode==='fire'){
-      what='boom';volume=eventIndex<4?.9:.44
-      spacing=eventIndex<4?1.2:3.6
-    }else if(mode==='train')spacing=2.6+Math.random()*1.7
+    if(mode==='train')spacing=2.6+Math.random()*1.7
     else if(mode==='cards'&&eventIndex<3){what='paper';spacing=1.01}
     else if(mode==='race')spacing=5.33
     else if(mode==='title')what=null
-    if(mode==='fire'&&!eventIndex)effect(sceneBus,'snow',started+.09,.48)
     if((mode==='rolls'||mode==='home')&&eventIndex===0)effect(sceneBus,'porcelain',started+2.25,.62)
     if(mode==='cable'&&eventIndex===0)effect(sceneBus,'pass',started+2.3,.46)
     if(mode==='wall'&&!eventIndex)effect(sceneBus,'snow',started+1.6,.38)
@@ -2655,7 +2705,12 @@ function createSoundscape(ctx){
     glide(music,m,.06);glide(fx,e,.06);glide(master,on?.76:0,on?.13:.028)
     if(on)tick()
   }
-  return {setScene,levels,tick}
+  function salute(){
+    if(mode!=='fire')return
+    const launchTime=ctx.currentTime
+    for(const delay of fireworkTimes)effect(sceneBus,'boom',launchTime+delay+.62,.77)
+  }
+  return {setScene,levels,tick,salute}
 }
 </script>
 <script>const story=[
@@ -2742,31 +2797,40 @@ function logo(){
   }))
 }
 logo()
+const launch=$('#launch')
+const portraitIndex=pages.length
+let launchedAt=null
 function go(n){
   showMixer(false)
   dialog.close()
-  page=n<0||n>=pages.length?-1:n
+  page=n<0||n>portraitIndex?-1:n
+  const portrait=page===portraitIndex
+  $('#stage').classList.toggle('portrait',portrait)
+  launchedAt=null
   const p=pages[page]
-  reader.hidden=!p
-  $('#home').hidden=!!p
+  launch.hidden=p?.mode!=='fire'
+  reader.hidden=page<0
+  $('#home').hidden=page>=0
   if(p){
     bookmark=page
     try{localStorage.setItem('year26-scene',p.mode+'|'+p.date)}catch{}
     $('#chapter').textContent='☰　'+p.month+'　·　'+(p.i+1)+' / '+p.count
     $('article small').textContent=p.date
     $('article p').textContent=p.text
-    $('#forward').setAttribute('aria-label',page===pages.length-1?'К началу':'Дальше')
+    $('#forward').setAttribute('aria-label',page===pages.length-1?'Семейный портрет':p.mode==='fire'?'Запустить салют':'Дальше')
   }else{
     play.textContent=bookmark?'Продолжить':'Начать'
     $('#restart').hidden=bookmark===0
   }
   start=performance.now()
   last=-100
-  engine?.setScene(p?.mode||'title')
+  engine?.setScene(portrait?'last':p?.mode||'title')
 }
 function frame(now){
   if(now-last>=40){
-    scene(pages[page]?.mode||'title',Math.max(0,now-start)/1000)
+    const mode=page===portraitIndex?'portrait':pages[page]?.mode||'title'
+    const elapsed=launchedAt===null?null:Math.max(0,now-launchedAt)/1000
+    scene(mode,Math.max(0,now-start)/1000,elapsed)
     last=now
   }
   requestAnimationFrame(frame)
@@ -2789,9 +2853,20 @@ $('#backHome').onclick=()=>go(-1)
 $('#close').onclick=()=>dialog.close()
 play.onclick=()=>go(bookmark)
 $('#restart').onclick=()=>go(0)
+function advance(){
+  if(!launch.hidden){
+    launchedAt=performance.now()
+    launch.hidden=true
+    $('#forward').setAttribute('aria-label','Дальше')
+    engine?.salute()
+    return
+  }
+  go(page+1)
+}
 reader.onclick=e=>{
   const b=e.target.closest('button')
-  if(b!==$('#chapter'))go(page+(b===$('#previous')?-1:1))
+  if(b===$('#previous'))go(page-1)
+  else if(b!==$('#chapter'))advance()
 }
 const mixer=$('#mixer'),musicLevel=$('#music'),effectsLevel=$('#effects')
 let ac,engine
@@ -2811,7 +2886,7 @@ function unlock(){
   if(!engine){
     ac=new AudioContext()
     engine=createSoundscape(ac)
-    engine.setScene(pages[page]?.mode||'title')
+    engine.setScene(page===portraitIndex?'last':pages[page]?.mode||'title')
     setInterval(engine.tick,100)
     syncAudio()
   }
@@ -2850,7 +2925,10 @@ document.addEventListener('keydown',e=>{
   else if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){
     if(['Enter',' '].includes(e.key)&&e.target.closest('button')&&e.target.matches(':focus-visible'))return
     e.preventDefault()
-    if(page>=0)go(page+(e.key==='ArrowLeft'?-1:1))
+    if(page>=0){
+      if(e.key==='ArrowLeft')go(page-1)
+      else advance()
+    }
     else if(e.key!=='ArrowLeft')go(bookmark)
   }
 })
