@@ -2,7 +2,11 @@
 const pages=story.flatMap(([month,name,items],ch)=>items.map(([mode,date,text],i)=>({mode,date,text,ch,month,i,count:items.length})))
 const dialog=$('dialog'),play=$('#play'),reader=$('#reader')
 let page=-1,start=0,last=-100,bookmark=0,sound=true
-try{bookmark=Number(localStorage.getItem('year26'))||0}catch{}
+try{
+  const key=localStorage.getItem('year26-scene')
+  const legacy=Number(localStorage.getItem('year26'))||0
+  bookmark=key?pages.findIndex(p=>p.mode+'|'+p.date===key):legacy<24?legacy:Math.max(24,legacy-2)
+}catch{}
 if(!pages[bookmark])bookmark=0
 function logo(){
   const g=$('#logo').getContext('2d')
@@ -25,7 +29,7 @@ function go(n){
   $('#home').hidden=!!p
   if(p){
     bookmark=page
-    try{localStorage.setItem('year26',String(page))}catch{}
+    try{localStorage.setItem('year26-scene',p.mode+'|'+p.date)}catch{}
     $('#chapter').textContent='☰　'+p.month+'　·　'+(p.i+1)+' / '+p.count
     $('article small').textContent=p.date
     $('article p').textContent=p.text

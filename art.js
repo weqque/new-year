@@ -45,9 +45,15 @@ const coats=[['#293859','#445e88','#839fbc'],['#863349','#c35059','#ff9880'],['#
 function person(id,x,y,scale,t,winter=true,pose=0){
   // Origin at the feet. Separate timed poses keep eyes, scarves and hands independent.
   const outfit=typeof winter==='string'&&winter!=='late'?winter:''
-  const short=outfit&&outfit!=='trail'
+  const short=['beach','cafe','park','picnic','summer','white'].includes(outfit)
   if(outfit)winter=false
   const colors={
+    summer:['#ecdfba','#fff4dc','#93c4bd','#eed7d4'],
+    city:['#b8c5dd','#f8dfc7','#508b84','#aa708a'],
+    white:['#fcf6ec','#f9efd6','#7da8a2','#f7f3ed'],
+    denim:['#fffdfa','#6591b2','#596870','#766881'],
+    autumn:['#b48751','#704843','#587266','#ccb384'],
+    work:['#b48c56','#a7725b','#59413a','#585a63'],
     beach:['#ec7759','#fff1d2','#59b8bd','#f2a4b0'],
     cafe:['#f5f0e2','#69afd7','#88b8bc','#eee9ba'],
     park:['#688ec9','#f5e3bf','#e9a257','#df778c'],
@@ -138,6 +144,14 @@ function person(id,x,y,scale,t,winter=true,pose=0){
     if(girl)for(let d of [-1,1])for(let i=0;i<5;i++){
       oval(d*(13+i%2),-43+i*4,3,4,hair);box(d*14,-44+i*4,2,2,shine)
     }
+    if(mom&&['white','summer'].includes(outfit)){
+      const hat=outfit==='white'?'#f4dfbb':'#98cde2'
+      oval(0,-51,14,9,hat);oval(0,-47,19,4,hat)
+      for(let j=0;j<4;j++)for(let k=-10;k<11;k+=3)box(k+j%2,-56+j*3,2,1,'#ffffffaa')
+      box(-16,-46,33,1,'#fff6df')
+    }
+    if(outfit==='denim'&&mom)box(-5,-25,11,15,cream)
+    if(outfit==='work'&&dad){box(-6,-23,13,8,'#977355');box(-4,-21,9,4,'#563d32')}
     if(winter===true&&id===2){box(-14,-54,29,9,ink);oval(0,-54,12,5,'#233348');box(-14,-51,29,5,'#3b4d62');box(-11,-50,20,1,'#77879a')}
     if(winter===true&&id===3){box(-12,-52,25,3,'#dd6085');oval(13,-43,3,5,'#ff8393')}
   })

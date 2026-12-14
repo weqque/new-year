@@ -47,7 +47,7 @@ function ambience(mode){
     return gain
   }
   const sea=['beach','ride','wheel','cable'].includes(mode)
-  const rain=['rain','bund','kiss'].includes(mode)
+  const rain=['rain','wall'].includes(mode)
   const motor=['ride','plane','train','race','trail','kolyvan','rescue','stuck','cab','pencil'].includes(mode)
   const music=['sing','karaoke','feast','musicTV','last'].includes(mode)
   const bed=voice(rain?4800:sea?1100:motor?320:480,rain?.12:sea?.35:.14,0,0,'noise')
@@ -66,10 +66,10 @@ function ambience(mode){
     if(mode==='fire'&&i%2===1){voice(117,.38,1.1,36);voice(890,.65,.82,140,'noise')}
     if(mode==='pup'&&i%16===1)voice(360,.085,1.5,205,'triangle')
     if(mode==='train')voice(440,.21,.23,120,'noise')
-    if(['forest','road','wall','grill'].includes(mode)&&i%10===2){
+    if(['forest','road','grill'].includes(mode)&&i%10===2){
       voice(1800,.035,.23,2580);voice(2300,.031,.25,1600,'sine',.21)
     }
-    if(['toast','dinner','skewers','rolls','plate','grill','feast','musicTV'].includes(mode)&&i%8===2){
+    if(['toast','dinner','rolls','plate','grill','feast','musicTV'].includes(mode)&&i%8===2){
       voice(1250,.048,.43);voice(1875,.023,.55,1875,'sine',.08)
     }
     if(['fire','rescue','stuck','tomsk'].includes(mode)&&i<5)voice(1550,.24,.38,320,'noise')

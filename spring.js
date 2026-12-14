@@ -45,11 +45,8 @@ function terminal(t){
   oval(168,49,10,10,'#16805d')
   label('ЗЕЛЁНЫЙ КОРИДОР',257,40,11,'#194d40')
   label('GREEN CHANNEL',257,55,7,'#3b786b')
-  person(1,111,230,2.88,t,'flight',2)
-  person(0,340,245,2.65,t,'flight')
-  line(72,166,19,88,ink,18);line(73,167,20,89,'#ece6d8',16)
-  oval(27,89,10,10,'#ffb689');line(20,88,15,82,'#ffc091',5)
-  for(let k=0;k<4;k++)box(20+k*4,72+k%2*2,3,14,'#ffc091')
+  person(1,178,231,2.77,t,'flight',2)
+  person(0,272,236,2.75,t,'flight')
 }
 function cabin(t){
   fade(0,270,'bdbabd','fdf0dc')
@@ -99,7 +96,10 @@ function barbecue(t){
   box(214,27,51,81,ink);box(217,30,45,75,'#82635c')
   label('한식',239,46,17,cream)
   box(0,123,480,37,'#532c31')
-  person(2,141,174,2.19,t,'cafe');person(0,337,174,2.19,t,'cafe')
+  for(let x of [25,64,412,450])guest(x,134,.94,t,'#452e39',x%3?'#685d85':'#497682')
+  for(let x of [45,432])box(x-42,121,84,16,'#442736')
+  profile(2,144,177,1.96,t,1,'#7eb0ae')
+  profile(0,332,177,1.96,t,-1,'#fff5e3')
   poly('#ad6b3b',43,138,434,138,480,202,480,270,0,270,0,202)
   for(let i=0;i<50;i++)box(rand(408)+36,142+rand(66),rand(45),1,'#64312163')
   for(let d of [-1,1]){
@@ -233,6 +233,12 @@ function park(t){
   for(let x of [12,220,425,453]){
     box(x,132,5,34,'#35253b');oval(x+2,129,5,6,cream);glow(x,130,21,'#ffd262b0')
   }
+  crowd(t,167,15)
+  box(386,127,68,46,'#fff1c8');box(393,132,54,24,'#534262')
+  for(let i=0;i<8;i++)box(380+i*10,120,10,12,i%2?'#f4909f':cream)
+  box(382,155,76,6,'#d26574');label('ICE CREAM',420,162,8,'#903e57')
+  poly('#d79651',408,104,432,104,420,122)
+  oval(420,101,12,10,'#ffc6d0');oval(417,95,8,6,cream)
   family(236,199,1.65,t,'park')
 }
 function scooters(t){
@@ -255,6 +261,7 @@ function scooters(t){
   }
   box(0,140,480,13,'#c79972');box(0,153,480,117,'#504c58')
   for(let i=0;i<8;i++)box(80*i-r(t*130)%80,193,40,3,'#ffc471')
+  traffic(535-t*82%600,151,.84,-1,'#e5e3ca')
   for(let j=0;j<2;j++){
     const x=144+j*180+sin(t+j)*8,y=175+j*6
     oval(x,y+12,65,4,'#292537')

@@ -119,17 +119,6 @@ function city(t,type){
     for(const y of [55,101]){oval(361,y,10,11,'#ec4990');box(352,y-1,19,3,'#ffd9cf');glow(361,y,25,'#fe56ada6')}
     for(let i=0;i<450;i++)box(rand(480),140+rand(58),rand(11)+2,1,['#da68b2a1','#96dfff82','#ffd68291'][rand(3)])
   }
-  if(type==='beijing'){
-    box(83,66,314,79,'#a4372e');box(75,132,330,14,'#743538')
-    for(let i=0;i<13;i++)box(90+24*i,71,5,59,gold)
-    for(let k=0;k<2;k++){
-      const w=148+k*30
-      for(let i=-w;i<=w;i++){
-        const y=24+32*k+Math.min(18,Math.abs(i)*.19)-Math.max(0,Math.abs(i)-w+23)**2*.022
-        box(240+i,y,1,15,'#372538');box(240+i,y,1,7,'#dc9038');box(240+i,y,1,2,gold)
-      }
-    }
-  }
   if(type==='tomsk'){
     for(let x=0;x<480;x+=26)pine(x,163,50+rand(56),true)
     box(94,59,292,40,'#1d474c');label('ТОМСК',240,64,28,cream)
@@ -137,18 +126,6 @@ function city(t,type){
 }
 function label(text,x,y,size,c){
   ctx.fillStyle=c;ctx.font='bold '+size+'px Verdana';ctx.textBaseline='top';ctx.textAlign='center';ctx.fillText(text,x,y)
-}
-function kitchen(t,type){
-  room(t);family(252,156,1.52,t,false,type==='dinner'?[2,0]:[3,0],2);table(140,'buffet',t)
-  if(type==='dinner'){
-    oval(245,155,48,13,ink);oval(245,151,43,10,'#e47a41')
-    for(let i=0;i<9;i++)box(218+i*6,148+sin(i)*5,8,5,i%2?'#98bc50':gold)
-    for(let j=0;j<3;j++)for(let i=0;i<22;i++)box(223+j*22+sin(i*.27+t*3)*4,140-i,4,1,'#fff6dd94')
-  }else{
-    const x=410-Math.min(1,t/2)*160
-    box(x-50,145,100,28,cream)
-    for(let i=0;i<9;i++){line(x-40+i*9,173,x-35+i*9,133,'#a6764e',2);line(x-40+i*9,161,x-37+i*9,141,i%2?'#bc673e':'#8c4334',6)}
-  }
 }
 function cats(t){
   kitchenView('cats',t);box(118,17,236,163,'#81485b');box(124,21,224,142,'#c58183')
@@ -166,20 +143,6 @@ function cats(t){
     box(head-2,y,5,3,'#e1847c')
   }
 }
-function transit(t,type){
-  fade(0,200,'58687c','dce5db')
-  for(let i=0;i<5;i++){
-    const x=i*102-10
-    box(x,22,89,85,ink);box(x+4,26,81,77,'#82c8eb')
-    for(let j=0;j<14;j++){
-      const dx=(j*31+600-(r(t*(type==='train'?100:9))%85))%85
-      box(x+4+dx,35+rand(45),5,3,'#fef5d6')
-    }
-    if(type==='train')for(let j=0;j<81;j++)box(x+j+4,80+sin((j+x+t*121)*.08)*11,1,25,'#4d8681')
-    box(x,110,92,76,'#273450');box(x+5,118,82,57,'#40557c')
-  }
-  family(240,189,1.75,t,false)
-}
 function scene(mode,t){
   seed=187
   switch(mode){
@@ -194,67 +157,22 @@ function scene(mode,t){
     case 'stuck':case 'rescue':snowTrip(t,mode==='rescue');break
     case 'airport':terminal(t);break
     case 'juice':cabin(t);break
-    case 'plane':case 'train':transit(t,mode);break
+    case 'plane':case 'train':travel(t,mode==='train');break
     case 'beach':case 'cable':bay(t,mode==='cable');break
     case 'ride':scooters(t);break
     case 'wheel':park(t);break
     case 'dinner':barbecue(t);break
-    case 'skewers':kitchen(t,mode);break
     case 'kolyvan':foothills(t);break
     case 'grill':picnic(t);break
-    case 'forest':case 'trail':case 'race':case 'road':case 'wall':
-      mountain(t)
-      if(mode==='race'){
-        box(0,148,480,55,'#935643')
-        const x=(t*107)%690-100
-        for(let i=0;i<35;i++)oval(x-50-rand(86),157+rand(22),2+rand(5),2,'#ffd59488')
-        wheels(x,178,'race');label('31',x,154,12,ink)
-      }else if(mode==='wall'){
-        for(let i=0;i<100;i++){
-          const x=225+sin(i/21)*82,w=6+i*.5
-          box(x-w,60+i,2*w,5,'#625351');box(x-w+3,59+i,2*w-6,3,i%4?'#b9a489':'#927765')
-          if(i%34===0){box(x-13,40+i,26,24,'#716154');box(x-16,38+i,32,6,ink);box(x-4,47+i,8,11,ink)}
-        }
-        family(214,191,1.36,t,false)
-      }else if(mode==='forest'){
-        fade(137,95,'709096','b7c8bb')
-        for(let i=0;i<150;i++)box(rand(480),140+rand(67),rand(15),1,'#ffdab994')
-        pine(84,181,176,false);pine(380,183,164,false)
-        family(238,189,1.47,t,'late')
-      }else{
-        const ids=mode==='trail'?[3,0]:[3,1,2,0]
-        if(mode!=='road')wheels(112,173,'quad',1.3)
-        family(245,185,1.49,t,mode==='trail',ids)
-      }
-      break
-    case 'beijing':case 'bund':case 'rain':case 'tomsk':case 'kiss':
-      city(t,mode==='kiss'?'rain':mode)
-      if(mode==='kiss'){
-        person(1,186+55,185,1.94,t,false)
-        const gap=74-Math.min(1,t/1.9)*24
-        person(3,241-gap,184,1.93,t,false);person(0,241+gap,184,1.85,t,false)
-        if(t>1.5)heart(240,54+sin(t*3)*3,2)
-      }else family(235,190,1.5,t,mode==='tomsk'?'late':false,mode==='tomsk'?[1,0,2]:undefined)
-      break
-    case 'window':
-      room(t,false)
-      box(65,13,350,137,'#85a2c0')
-      for(let i=0;i<15;i++){
-        const h=35+rand(66)
-        box(66+i*23,145-h,20,h,'#667792')
-        for(let j=0;j<h-10;j+=10)box(70+i*23,150-h+j,11,3,'#c3d0d6')
-      }
-      box(51,135,378,18,cream)
-      const gap=78-15*sin(Math.min(1,t/2)*PI/2)
-      person(3,240,195,1.8,t,false,2);person(1,240-gap,185,1.92,t,false);person(2,240+gap,188,2,t,false)
-      const wrist=204+12*Math.min(1,t/1.5)
-      line(240-gap+21,153,wrist,141,'#903448',9)
-      line(240-gap+22,154,wrist,142,'#c35059',6)
-      oval(wrist+4,142,5,5,'#ffb488')
-      line(wrist+3,141,wrist+8,137+r(sin(t*4)),'#ffd3a1',3)
-      line(240+gap-26,150,266,154,'#286169',10)
-      oval(266,157,5,5,'#ffbc94')
-      break
+    case 'race':trackDay(t);break
+    case 'wall':greatWall(t);break
+    case 'beijing':palace(t);break
+    case 'road':case 'forest':
+      pineWood(t,mode==='forest');family(237,193,1.63,t,'autumn');break
+    case 'trail':september(t);break
+    case 'rain':case 'bund':shanghai(t,mode==='bund');break
+    case 'kiss':birthday(t);break
+    case 'tomsk':city(t,mode);family(235,190,1.5,t,'late',[1,0,2]);break
     case 'car':
       mountain(t);wheels(268,178,'car',1.64);person(2,156,182,1.6,t,false)
       box(158,128,26,24,'#394859');line(179,130,194,144,ink,3);if(t>1)oval(193,145+Math.min(36,(t-1)*36),2,3,'#ffde88');break
@@ -264,21 +182,8 @@ function scene(mode,t){
       dog(240,185,3.8,t)
       break
     case 'cats':cats(t);break
-    case 'cab':
-      mountain(t)
-      box(88,8,300,188,ink);box(96,17,283,150,'#bf5639')
-      box(105,23,265,121,ink);box(111,29,253,108,'#52748b')
-      person(0,250,169,2.1,t,false)
-      oval(250,148,34,21,ink);oval(250,148,28,16,'#546078')
-      box(88,158,300,41,'#be4d3e');box(160,168,155,25,ink)
-      for(let j=0;j<3;j++)box(164,172+j*7,147,2,'#847584')
-      for(let x of [101,322]){box(x,169,51,21,ink);box(x+4,172,43,14,cream);glow(x+24,177,25,'#ffca6966')}
-      break
-    case 'pencil':
-      room(t);person(2,176,178,2.1,t,false);box(85,163,330,50,'#482538')
-      oval(315,117,43,43,ink);oval(315,117,39,39,'#707a88');oval(315,117,17,17,'#414861')
-      for(let j=0;j<8;j++)box(315+sin(t*6+j*PI/4)*30,117+cos(t*6+j*PI/4)*30,3,3,'#adb5c2')
-      line(205,145,265+sin(t*2)*4,125,'#ffc844',6);box(269+sin(t*2)*4,125,5,4,cream);break
+    case 'cab':truck(t);break
+    case 'pencil':workshop(t);break
     case 'gift':case 'console':
       tvView(t,mode);family(210,196,1.72,t,'cafe',[1,0,2])
       box(320,118,82,60,'#fbedd9');box(320,118,82,6,'#3555b4');label('PS5',361,137,16,ink)
@@ -289,18 +194,9 @@ function scene(mode,t){
       box(203,132,100,51,cream);box(208,136,90,42,'#93c4ce')
       for(let j=0;j<90;j++)box(208+j,156+sin(j*.11)*6,1,16,'#668440')
       pine(269,171,31,false);break
-    case 'karaoke':
-      room(t);box(105,10,270,182,ink)
-      for(let j=0;j<12;j++){oval(110+j*23,18,4,4,gold);glow(110+j*23,18,12,'#ffc770a0')}
-      for(let j=0;j<6;j++)for(let d of [112,367])oval(d,36+j*25,4,4,cream)
-      label('FRIENDS DON’T LIE',240,37,15,'#f7d9ad')
-      family(222,181,1.34,t,false,[3,0],2);guest(155,183,1.4,t,'#773c32','#4c7a9c');guest(288,181,1.45,t,'#433140','#9786a5');guest(332,181,1.35,t,'#b06039','#dc7043');break
-    case 'sweater':
-      room(t,false);family(220,190,2,t,false,[1,0]);box(236,136,36,25,cream);box(246,140,9,5,'#285198');box(255,140,8,5,'#e95148');break
-    case 'plate':
-      kitchen(t,'dinner');oval(234,159,99,29,cream);oval(237,155,83,24,'#f7ce77')
-      for(let j=0;j<14;j++)oval(192+rand(84),146+rand(20),12,5,j%2?'#b4604c':'#d99753')
-      break
+    case 'karaoke':mirrorNight(t);break
+    case 'sweater':fitting(t);break
+    case 'plate':stopover(t);break
     case 'flowers':
       passThrough(t,false);family(233,194,2,t,'cafe',[1,0])
       for(let i=0;i<29;i++){let x=179+rand(56),y=141+rand(34);oval(x,y,7,6,'#bc9465');oval(x,y-2,6,5,'#fff0c8');box(x,y,3,2,gold)}
@@ -310,7 +206,7 @@ function scene(mode,t){
       heart(236,54+sin(t)*3,2);break
   }
   if(['title','fire','rescue'].includes(mode))snow(t)
-  if(['rain','bund','kiss'].includes(mode))for(let j=0;j<100;j++){
+  if(mode==='rain')for(let j=0;j<100;j++){
     const y=(rand(240)+t*74)%240,x=rand(480)-y*.17
     line(x,y,x-1,y+4,'#eaeaff66')
   }
