@@ -128,7 +128,8 @@ function label(text,x,y,size,c){
 function scene(mode,t){
   seed=187
   switch(mode){
-    case 'title':case 'fire':outside(t,mode);break
+    case 'title':outside(t);break
+    case 'fire':newYearYard(t);break
     case 'home':
       kitchenView(mode,t);family(243,164,1.59,t,'cafe');table(146,'home',t)
       dog(41,207,1.7,t);kitty(381,202,.65,t,false,false);kitty(437,202,.63,t,true,false)
@@ -198,9 +199,9 @@ function snow(t){
 }
 function fireworks(t){
   for(let j=0;j<3;j++){
-    const x=[113,252,385][j],y=[65,49,72][j],p=(t+j*1.2)%3.6
+    const x=[156,254,369][j],y=[48,42,45][j],p=(t+j*1.2)%3.6
     const c=['#ff9974','#fff4aa','#73faff'][j]
-    if(p<.55){line(x,170-p*205,x,y+107-p*205,gold,2);continue}
+    if(p<.55){line(x,y+72-p*128,x,y+63-p*115,gold,2);continue}
     const u=p-.55
     if(u>2)continue
     glow(x,y,62,c+'59')

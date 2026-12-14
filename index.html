@@ -13,7 +13,12 @@
 <button id="play">Начать</button>
 <button id="library">Воспоминания</button>
 </section>
-<nav><button id="sound" aria-label="Звук" title="Звук"></button><button id="full" aria-label="Во весь экран" title="Во весь экран"></button></nav>
+<nav><button id="sound" aria-label="Настройки звука" title="Настройки звука" aria-controls="mixer" aria-expanded="false">♫</button><button id="full" aria-label="Во весь экран" title="Во весь экран"></button></nav>
+<aside id="mixer" hidden aria-label="Настройки звука">
+<label>Музыка<input type="range" id="music" min="0" max="100" value="65"></label>
+<label>Звуки сцен<input type="range" id="effects" min="0" max="100" value="67"></label>
+<button id="mute">Выключить звук</button>
+</aside>
 <section id="reader" hidden>
 <button id="chapter"></button>
 <article aria-live="polite">
@@ -23,6 +28,6 @@
 </article></section>
 <dialog><header><button id="backHome">К началу</button><h2>Воспоминания</h2><button id="close" aria-label="Закрыть">×</button></header><div id="list"></div></dialog>
 </main>
-<script src="art.js"></script><script src="spring.js"></script><script src="interiors.js"></script><script src="journey.js"></script><script src="details.js"></script><script src="places.js"></script><script src="audio.js"></script>
+<script src="art.js"></script><script src="spring.js"></script><script src="interiors.js"></script><script src="journey.js"></script><script src="details.js"></script><script src="courtyard.js"></script><script src="places.js"></script><script src="audio.js"></script>
 <script src="private/story.js"></script><script src="game.js"></script>
 </body></html>

@@ -4,7 +4,7 @@ main{width:min(100vw,177.77778dvh);aspect-ratio:16/9;position:relative;container
 main:fullscreen{margin:auto;max-height:56.25vw;max-width:177.77778dvh}
 canvas{display:block;width:100%;image-rendering:pixelated}
 #home{position:absolute;top:17%;left:5.2%;width:40%;text-align:center;text-shadow:0 .22cqw #1c1327}
-#year{font:bold 1.65cqw Monaco,monospace;color:#ffd787}
+#year{font:bold 2cqw Monaco,monospace;color:#ffd787}
 h1{margin:1cqw 0 0}
 #home p{margin:.5cqw 0 4cqw;font-size:1.55cqw;letter-spacing:.06cqw}
 button{color:inherit;background:#101933ed;cursor:pointer;border:none;font:inherit;transition:background .16s, color .16s}
@@ -31,3 +31,8 @@ h2{font:bold 2.45cqw Monaco,monospace;margin:0}
 #list button:hover,#list button.current{background:#41587b;border-color:#ffc570}
 #list small{display:block;color:#ffda8b;font:1.12cqw Monaco,monospace;margin-bottom:.6cqw}
 [hidden]{display:none!important}
+#mixer{position:absolute;z-index:3;top:11%;right:2%;width:23cqw;background:#101933fa;border:.16cqw solid #ffdfa7;padding:1.35cqw;box-shadow:0 .5cqw 1cqw #080d1b66;font-size:1.28cqw}
+#mixer label{display:block;color:#ffdfa7}
+#mixer input{display:block;width:100%;margin:.5cqw 0 1.15cqw;accent-color:#ffc478;cursor:pointer}
+#mixer button{width:100%;padding:.55cqw;border:1px solid #fff1be80}
+#mixer button:focus-visible,#mixer input:focus-visible{outline:2px solid #ffdf97}

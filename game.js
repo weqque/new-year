@@ -16,7 +16,7 @@ function logo(){
   for(let layer=0;layer<3;layer++)glyphs.forEach((rows,i)=>rows.forEach((bits,y)=>{
     for(let j=0;j<5;j++)if(bits&(16>>j)){
       g.fillStyle=layer===0?'#16122e':layer===1?'#a95339':['#ffffff','#fffbe1','#fff1c5','#ffe6a4','#ffda86','#ffcc72','#ffbb64'][y]
-      const x=7+24*i+4*j
+      const x=14+24*i+4*j-(i>3?14:0)
       if(!layer)g.fillRect(x-1,y*4,6,9)
       else g.fillRect(x,y*4+(layer===1?4:1),4,4)
     }
@@ -24,6 +24,7 @@ function logo(){
 }
 logo()
 function go(n){
+  showMixer(false)
   dialog.close()
   page=n<0||n>=pages.length?-1:n
   const p=pages[page]
@@ -39,7 +40,7 @@ function go(n){
   }else play.textContent=bookmark?'Продолжить':'Начать'
   start=performance.now()
   last=-100
-  ambience(sound&&p?p.mode:null)
+  engine?.setScene(p?.mode||'title')
 }
 function frame(now){
   if(now-last>=40){
@@ -50,6 +51,7 @@ function frame(now){
 }
 function library(){
   Array.from($('#list').children).forEach((el,i)=>el.classList.toggle('current',i===pages[page]?.ch))
+  showMixer(false)
   dialog.showModal()
 }
 story.forEach(([month,name],ch)=>{
@@ -68,16 +70,48 @@ reader.onclick=e=>{
   const b=e.target.closest('button')
   if(b!==$('#chapter'))go(page+(b===$('#previous')?-1:1))
 }
-function soundIcon(){
+const mixer=$('#mixer'),musicLevel=$('#music'),effectsLevel=$('#effects')
+let ac,engine
+try{
+  const prefs=JSON.parse(localStorage.getItem('year26-mix'))
+  if(prefs){musicLevel.value=prefs.music;effectsLevel.value=prefs.effects;sound=prefs.sound!==false}
+}catch{}
+function syncAudio(){
+  const m=+musicLevel.value,e=+effectsLevel.value
   $('#sound').textContent=sound?'♫':'×'
-  $('#sound').setAttribute('aria-pressed',String(sound))
+  $('#mute').textContent=sound?'Выключить звук':'Включить звук'
+  engine?.levels(sound,m/100,e/100)
+  try{localStorage.setItem('year26-mix',JSON.stringify({music:m,effects:e,sound}))}catch{}
 }
-soundIcon()
-$('#sound').onclick=()=>{
-  sound=!sound
-  soundIcon()
-  ambience(sound?pages[page]?.mode:null)
+function unlock(){
+  if(!sound||!window.AudioContext)return
+  if(!engine){
+    ac=new AudioContext()
+    engine=createSoundscape(ac)
+    engine.setScene(pages[page]?.mode||'title')
+    setInterval(engine.tick,100)
+    syncAudio()
+  }
+  if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})
 }
+function showMixer(open){
+  mixer.hidden=!open
+  $('#sound').setAttribute('aria-expanded',String(open))
+}
+syncAudio()
+$('#sound').onclick=()=>showMixer(mixer.hidden)
+$('#mute').onclick=()=>{sound=!sound;unlock();syncAudio()}
+for(const input of [musicLevel,effectsLevel])input.oninput=()=>{sound=true;unlock();syncAudio()}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#mixer,#sound'))showMixer(false)
+  unlock()
+},true)
+document.addEventListener('keydown',unlock,true)
+document.addEventListener('visibilitychange',()=>{
+  if(!ac)return
+  if(document.hidden)ac.suspend().catch(()=>{})
+  else unlock()
+})
 $('#full').textContent='⛶'
 $('#full').onclick=async()=>{
   try{
@@ -86,6 +120,8 @@ $('#full').onclick=async()=>{
   }catch{$('#full').title='Используйте полноэкранный режим браузера'}
 }
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!mixer.hidden){showMixer(false);return}
+  if(e.target.closest('#mixer'))return
   if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
   if(e.key==='Escape'&&page>=0)library()
   else if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){
@@ -98,3 +134,5 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>e.target.closest('button')?.blur())
 go(-1)
 requestAnimationFrame(frame)
+// Autoplay policy may defer the first note until a click or a key press.
+if(!document.hidden)unlock()

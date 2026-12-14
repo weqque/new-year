@@ -229,7 +229,7 @@ function house(x,y,w,h){
   }
   for(let i=0;i<w;i+=6)box(x+i,y,2,2,i%4?gold:'#fff1bc')
 }
-function outside(t,mode){
+function outside(t){
   winterSky(t)
   for(let j=0;j<17;j++)pine(j*32,171+rand(8),27+rand(25))
   for(let j=0;j<5;j++)house(j*100-22,149+rand(9),57,29)
@@ -241,13 +241,8 @@ function outside(t,mode){
   }
   box(0,200,480,4,'#314160');box(0,199,480,2,'#b0cfe7')
   for(let i=0;i<200;i++)box(rand(480),212+rand(58),rand(10),1,'#bcd9ee69')
-  if(mode==='title'){
-    glow(129,100,174,'#0b112ee0')
-
-    family(338,236,1.35,t);dog(349,257,1.25,t)
-  }else if(mode==='fire'){
-    family(243,194,1.26,t,true,undefined,1)
-  }
+  glow(129,100,174,'#0b112ee0')
+  family(338,236,1.35,t);dog(349,257,1.25,t)
 }
 
 function guest(x,y,s,t,hair,coat){
