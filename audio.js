@@ -49,7 +49,7 @@ function ambience(mode){
   const sea=['beach','ride','wheel','cable'].includes(mode)
   const rain=['rain','bund','kiss'].includes(mode)
   const motor=['ride','plane','train','race','trail','kolyvan','rescue','stuck','cab','pencil'].includes(mode)
-  const music=['sing','karaoke','feast','last'].includes(mode)
+  const music=['sing','karaoke','feast','musicTV','last'].includes(mode)
   const bed=voice(rain?4800:sea?1100:motor?320:480,rain?.12:sea?.35:.14,0,0,'noise')
   const lfo=ac.createOscillator(),depth=ac.createGain()
   lfo.frequency.value=sea?.17:.28;depth.gain.value=sea?.22:.045
@@ -69,7 +69,7 @@ function ambience(mode){
     if(['forest','road','wall','grill'].includes(mode)&&i%10===2){
       voice(1800,.035,.23,2580);voice(2300,.031,.25,1600,'sine',.21)
     }
-    if(['toast','dinner','skewers','rolls','plate','grill','feast'].includes(mode)&&i%8===2){
+    if(['toast','dinner','skewers','rolls','plate','grill','feast','musicTV'].includes(mode)&&i%8===2){
       voice(1250,.048,.43);voice(1875,.023,.55,1875,'sine',.08)
     }
     if(['fire','rescue','stuck','tomsk'].includes(mode)&&i<5)voice(1550,.24,.38,320,'noise')

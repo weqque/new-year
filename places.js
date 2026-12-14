@@ -28,11 +28,19 @@ function room(t,night=true){
   glow(190,43,88,'#ffcb6877')
 }
 function table(y,food,t){
+  const stone=food==='rolls'||food==='toast'||food==='home'
+  if(stone){
+    poly('#292532',61,y,419,y,476,223,4,223)
+    poly('#494247',62,y+2,418,y+2,467,215,13,215)
+    for(let i=0;i<540;i++)box(63+rand(354),y+rand(65),2,1,'#eedcc51c')
+    box(239,y,1,69,'#292532')
+  }else{
   box(38,y,404,77,'#43233b');box(42,y+2,396,47,'#864a43')
   for(let i=0;i<6;i++){box(43,y+3+i*8,394,1,'#b47656');box(42+i*67,y+1,2,47,'#633842')}
+  }
   for(let i=0;i<6;i++){
     const x=75+i*66
-    oval(x,y+30,22,9,'#db876f');oval(x,y+28,22,9,'#ffdfb2');oval(x,y+28,17,6,'#f4af8f')
+    oval(x,y+30,22,9,'#db876f');oval(x,y+28,22,9,stone?'#e4b7ac':'#ffdfb2');oval(x,y+28,17,6,stone?'#ae757b':'#f4af8f')
   }
   if(food==='cards'){
     for(let i=0;i<13;i++){
@@ -58,13 +66,13 @@ function table(y,food,t){
   }
 }
 function dinner(t,type){
-  room(t)
-  if(type==='feast'||type==='toast'){
+  kitchenView(type,t)
+  if(type==='toast'){
     guest(105,165,1.55,t,'#51313e','#876798');guest(378,163,1.62,t,'#3b3040','#905036')
   }
-  family(242,162,1.52,t,false,undefined,type==='toast'?1:0)
+  family(242,165,1.47,t,false,undefined,type==='toast'?1:0)
   table(142,type,t)
-  if(type==='cards')dog(88,182,1.4,t)
+
 }
 function mountain(t,snow=false){
   fade(0,160,snow?'58658c':'54a2ca',snow?'ffd6bc':'ffe0b0')
@@ -143,8 +151,9 @@ function kitchen(t,type){
   }
 }
 function cats(t){
-  room(t);box(118,17,236,163,'#81485b');box(124,21,224,142,'#c58183')
+  kitchenView('cats',t);box(118,17,236,163,'#81485b');box(124,21,224,142,'#c58183')
   for(let i=0;i<9;i++)line(124+i*25,22,161+i*25,160,'#e3a18f',2)
+  for(let i=0;i<9;i++)line(158+i*24,22,125+i*24,160,'#976276',2)
   box(106,125,258,64,'#a55a73')
   for(let k=0;k<2;k++){
     const x=187+k*97,y=122+r(sin(t*2+k)),fur=k?'#422d32':'#ede8d6',spots=k?'#694236':'#62647a'
@@ -176,10 +185,11 @@ function scene(mode,t){
   switch(mode){
     case 'title':case 'fire':outside(t,mode);break
     case 'home':
-      room(t);family(243,161,1.5,t,'late');table(146,'buffet',t)
-      dog(79,192,1.7,t)
+      kitchenView(mode,t);family(243,164,1.59,t,'cafe');table(146,'home',t)
+      dog(41,207,1.7,t)
       break
-    case 'cards':case 'feast':case 'sing':meal(t,mode);break
+    case 'sing':singing(t);break
+    case 'cards':case 'feast':case 'musicTV':meal(t,mode);break
     case 'toast':case 'rolls':dinner(t,mode);break
     case 'stuck':case 'rescue':snowTrip(t,mode==='rescue');break
     case 'airport':terminal(t);break
@@ -270,12 +280,11 @@ function scene(mode,t){
       for(let j=0;j<8;j++)box(315+sin(t*6+j*PI/4)*30,117+cos(t*6+j*PI/4)*30,3,3,'#adb5c2')
       line(205,145,265+sin(t*2)*4,125,'#ffc844',6);box(269+sin(t*2)*4,125,5,4,cream);break
     case 'gift':case 'console':
-      room(t);family(211,185,1.74,t,'late',[1,0,2])
+      tvView(t,mode);family(210,196,1.72,t,'cafe',[1,0,2])
       box(320,118,82,60,'#fbedd9');box(320,118,82,6,'#3555b4');label('PS5',361,137,16,ink)
-      if(mode==='console'){box(36,43,104,72,ink);box(41,48,94,62,'#594195');glow(94,71,68,'#ed5db994');label('VI',87,57,32,gold)}
       break
     case 'draw':
-      room(t,false);family(237,167,1.7,t,false,[2,3])
+      sofaView(t,false);family(237,167,1.7,t,false,[2,3])
       oval(209,78,24,14,'#dbc3ab');box(182,76,52,10,'#e7d6bf')
       box(203,132,100,51,cream);box(208,136,90,42,'#93c4ce')
       for(let j=0;j<90;j++)box(208+j,156+sin(j*.11)*6,1,16,'#668440')
@@ -293,11 +302,11 @@ function scene(mode,t){
       for(let j=0;j<14;j++)oval(192+rand(84),146+rand(20),12,5,j%2?'#b4604c':'#d99753')
       break
     case 'flowers':
-      room(t,false);family(233,194,2,t,'late',[1,0])
+      passThrough(t,false);family(233,194,2,t,'cafe',[1,0])
       for(let i=0;i<29;i++){let x=179+rand(56),y=141+rand(34);oval(x,y,7,6,'#bc9465');oval(x,y-2,6,5,'#fff0c8');box(x,y,3,2,gold)}
       heart(236,49,2);break
     case 'last':
-      room(t);pine(68,166,152,false,true);family(236,176,1.6,t,'late');dog(324,188,1.55,t)
+      sofaView(t,true);family(243,187,1.6,t,'park');dog(381,194,1.55,t)
       heart(236,54+sin(t)*3,2);break
   }
   if(['title','fire','rescue'].includes(mode))snow(t)

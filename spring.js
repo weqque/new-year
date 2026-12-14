@@ -401,41 +401,8 @@ function plaster(){
   fade(158,112,'a3633d','6b392c')
   for(let i=0;i<16;i++)box(0,159+i*7,480,1,'#77452f')
 }
-function lounge(t,singing){
-  plaster()
-  const x=singing?168:317
-  box(x,14,140,111,'#eedfc7');box(x+6,21,128,95,'#202a49')
-  for(let i=0;i<20;i++)box(x+9+rand(117),64+rand(50),3,3,gold)
-  box(x+68,18,4,99,'#d7c8b3')
-  for(let d of [x-22,x+122])for(let i=0;i<10;i++)box(d+i*5,10,5,149,['#262736','#363744','#494757','#313443'][i%4])
-  if(!singing){
-    pine(69,154,143,false,true)
-    box(138,16,134,69,'#29202b');box(142,20,126,60,'#2c2856')
-    for(let i=0;i<22;i++){
-      let h=8+sin(t*4+i*.7)*8
-      box(144+i*5.6,77-h,4,h,i%2?'#4edbef':'#ee729e')
-    }
-    glow(207,45,38,'#f23d9abc');label('МУЗ-ТВ',205,32,19,'#fff6e8')
-    glow(203,59,90,'#ac78ff35')
-  }
-  const left=singing?29:265,w=singing?421:205
-  box(left,96,w,92,'#96888c')
-  for(let i=0;i<4;i++){
-    const a=left+i*w/4,b=w/4
-    oval(a+b/2,99,b/2,21,'#eee0d5')
-    box(a,97,b-2,57,'#ded2c9')
-    for(let j=1;j<5;j++){
-      line(a+j*b/5,89,a+j*b/5+5,139,'#c7bab7')
-      box(a+j*b/5,105,3,2,'#a8989b')
-    }
-    box(a,150,b-2,20,'#f1ddcf')
-  }
-  for(let a of [left-9,left+w-24]){box(a,130,34,56,'#ac9b97');box(a,129,34,14,'#efe0d0')}
-  if(!singing)return
-  for(let a of [75,338]){
-    poly('#446689',a,121,a+55,103,a+68,135,a+12,149)
-    for(let j=0;j<12;j++)line(a+6+j*4,122-j,a+15+j*4,144-j,'#5b86a0')
-  }
+function singing(t){
+  sofaView(t,true)
   person(2,176,208,2.52,t,'cafe',2);person(1,299,208,2.52,t,'cafe',2)
   for(let a of [176,299])for(let d of [-1,1]){
     oval(a+d*15,178,15,12,'#273149');box(a+d*15-14,179,29,30,'#35415b')
@@ -454,19 +421,11 @@ function lounge(t,singing){
 function meal(t,type){
   const cards=type==='cards'
   if(cards){
-    plaster()
-    for(let x of [25,123,221,319]){
-      box(x,15,95,64,'#ede6de');box(x+1,19,91,54,'#d9d4cd');box(x+37,69,23,2,'#827875')
-    }
-    box(0,82,480,55,'#767171')
-    for(let x of [147,212,277,342]){
-      oval(x,115,31,34,'#955f71');box(x-31,115,63,38,'#a87485')
-      for(let d of [-1,1])for(let i=0;i<4;i++)line(x-20+i*9,99,x-20+i*9+15*d,128,'#835469')
-    }
-    family(244,161,1.8,t,'cafe')
+    kitchenView(type,t)
+    family(244,162,1.43,t,'cafe')
   }else{
-    lounge(t,type==='sing')
-    if(type==='sing')return
+    if(type==='feast')passThrough(t,true)
+    else tvView(t,'feast')
     family(232,163,1.39,t,'park')
     for(let [x,y,h,c] of [[48,177,'#382539','#799eab'],[107,163,'#7d4630','#c05f51'],[360,163,'#51313e','#876798'],[426,177,'#3b3040','#905036']])guest(x,y,1.42,t,h,c)
   }
@@ -475,15 +434,15 @@ function meal(t,type){
   for(let j=0;j<700;j++)box(40+rand(400),142+rand(64),2,1,'#62393224')
   if(cards){
     for(let j=0;j<9;j++){
-      const x=162+j*20,y=154+sin(j)*7
+      const x=162+j*20,y=151+sin(j)*5
       box(x,y,17,25,cream)
       if(j%3){box(x+1,y+1,15,23,'#bc3742');box(x+5,y+6,7,11,'#ef8153')}
       else label(j?'9':'А',x+8,y+5,12,'#932e46')
     }
     const p=Math.min(t,1)
-    box(211+38*p,135+42*p,18,23,'#fff8dd');label('9',220+38*p,140+42*p,12,'#cb3442')
+    box(211+38*p,135+39*p,18,23,'#fff8dd');label('9',220+38*p,140+39*p,12,'#cb3442')
     box(98,155,35,27,'#c74649');label('36',115,160,12,cream)
-    dog(378,196,1.74,t)
+    dog(438,204,1.74,t)
     return
   }
   for(let j=0;j<4;j++){
