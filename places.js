@@ -125,7 +125,7 @@ function city(t,type){
 function label(text,x,y,size,c){
   ctx.fillStyle=c;ctx.font='bold '+size+'px Verdana';ctx.textBaseline='top';ctx.textAlign='center';ctx.fillText(text,x,y)
 }
-function scene(mode,t){
+function scene(mode,t,saluteTime=null){
   seed=187
   switch(mode){
     case 'title':outside(t);break
@@ -174,6 +174,7 @@ function scene(mode,t){
       passThrough(t,false);family(233,194,2,t,'cafe',[1,0])
       roses(t)
       heart(236,49+2*sin(t*2),2);break
+    case 'portrait':familyPortrait(t);break
     case 'last':
       sofaView(t,true);family(243,187,1.6,t,'park');dog(381,194,1.55,t)
       heart(236,54+sin(t)*3,2);break
@@ -183,10 +184,7 @@ function scene(mode,t){
     const y=(rand(240)+t*74)%240,x=rand(480)-y*.17
     line(x,y,x-1,y+4,'#eaeaff66')
   }
-  if(mode==='fire'){
-    fireworks(t)
-    glow(245,109,113,'#ffaf5f'+(30+r(28*cos((t-.55)*PI/0.6))).toString(16).padStart(2,'0'))
-  }
+  if(mode==='fire'&&saluteTime!==null)fireworks(saluteTime)
 }
 function heart(x,y,s){
   at(x,y,s,()=>['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,i)=>[...row].forEach((bit,j)=>{if(+bit)box(j-3,i,1,1,'#ff6469')})))
@@ -197,10 +195,15 @@ function snow(t){
     box(rand(480)+sin(i+t)*5,y,i%9?1:2,i%9?1:2,i%4?'#f7fbffad':'#fff9e6')
   }
 }
+const fireworkTimes=[0,1.2,2.4,3.6,4.35,5.1]
 function fireworks(t){
-  for(let j=0;j<3;j++){
-    const x=[156,254,369][j],y=[48,42,45][j],p=(t+j*1.2)%3.6
-    const c=['#ff9974','#fff4aa','#73faff'][j]
+  for(const [j,delay] of fireworkTimes.entries()){
+    const p=t-delay
+    if(p<0||p>2.55)continue
+    const x=[156,254,369,174,333,248][j],y=[48,42,45,54,49,39][j]
+    const c=['#ff9974','#fff4aa','#73faff','#ff9bbb','#8edfff','#ffd375'][j]
+    const light=Math.max(0,1-Math.abs(p-.65)*2)
+    if(light)glow(245,109,113,c+r(light*58).toString(16).padStart(2,'0'))
     if(p<.55){line(x,y+72-p*128,x,y+63-p*115,gold,2);continue}
     const u=p-.55
     if(u>2)continue
@@ -211,5 +214,41 @@ function fireworks(t){
       line(x+cos(a)*rad,y+sin(a)*rad+u*u*12,x+cos(a)*rad*.87,y+sin(a)*rad*.87+u*u*11,c,i%3?1:2)
       ctx.globalAlpha=1
     }
+  }
+}
+
+// A posed keepsake after the dedication. Everyone shares the same sight line.
+function familyPortrait(t){
+  kitchenView('rolls',t)
+  box(0,0,480,270,'#3b172347')
+  glow(238,71,186,'#ffeaba98')
+  garland(10,14,240,14,t,20)
+  garland(240,14,470,14,t,20)
+  for(const x of [39,441]){
+    pine(x,186,138,false,true,true)
+    glow(x,92,42,'#ffb24e4a')
+  }
+  for(const [id,x,scale] of [[0,122,2.46],[1,200,2.4],[2,280,2.42],[3,359,2.4]]){
+    person(id,x,192,scale,t,'knit')
+  }
+  table(166,'rolls',4)
+  // Three pets on the upholstered bench in front of the dinner table.
+  box(0,217,480,53,'#392b3e')
+  box(0,220,480,39,'#9b6169')
+  for(let x=0;x<480;x+=26){
+    line(x,220,x+26,248,'#ba7980',2)
+    line(x,220,x-26,248,'#7d4d60',2)
+  }
+  box(0,245,480,5,'#663849')
+  kitty(121,242,1.31,t,false,false)
+  kitty(357,242,1.31,t,true,false)
+  dog(240,244,2.46,t)
+  for(const [margin,color] of [[0,'#2e2032'],[3,'#efca8c'],[5,'#492d37'],[9,'#ffebc5']]){
+    const width=480-2*margin,height=270-2*margin
+    box(margin,margin,width,3,color);box(margin,267-margin,width,3,color)
+    box(margin,margin,3,height,color);box(477-margin,margin,3,height,color)
+  }
+  for(const x of [18,462])for(const y of [18,252]){
+    box(x-6,y,13,1,gold);box(x,y-6,1,13,gold);oval(x,y,2,2,cream)
   }
 }

@@ -36,3 +36,7 @@ h2{font:bold 2.45cqw Monaco,monospace;margin:0}
 #mixer input{display:block;width:100%;margin:.5cqw 0 1.15cqw;accent-color:#ffc478;cursor:pointer}
 #mixer button{width:100%;padding:.55cqw;border:1px solid #fff1be80}
 #mixer button:focus-visible,#mixer input:focus-visible{outline:2px solid #ffdf97}
+
+#launch{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:1cqw 1.6cqw;background:#ffcf77;color:#34213a;font:bold 1.6cqw Monaco,monospace;box-shadow:0 0 0 .25cqw #372338,0 0 0 .45cqw #ffe3a9,0 .6cqw 0 .45cqw #161127}
+#launch:hover,#launch:focus-visible{background:#ffebb6}
+#stage.portrait nav,#stage.portrait #chapter,#stage.portrait article{display:none}

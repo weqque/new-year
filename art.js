@@ -48,6 +48,7 @@ function person(id,x,y,scale,t,winter=true,pose=0){
   const short=['beach','cafe','park','picnic','summer','white'].includes(outfit)
   if(outfit)winter=false
   const colors={
+    knit:['#9e384b','#3b7476','#3d5074','#a55877'],
     summer:['#ecdfba','#fff4dc','#93c4bd','#eed7d4'],
     city:['#b8c5dd','#f8dfc7','#508b84','#aa708a'],
     white:['#fcf6ec','#f9efd6','#7da8a2','#f7f3ed'],
@@ -92,6 +93,15 @@ function person(id,x,y,scale,t,winter=true,pose=0){
       if(outfit==='trail'||outfit==='cafe'&&dad)
         for(let i=0;i<21;i++)box((13*i)%16-8,-24+i%11,3,2,i%2?'#36242b60':'#f5dfa465')
       if(outfit==='beach')for(let i=0;i<4;i++)box(-8,-23+i*3,17,1,'#ffffff8a')
+      if(outfit==='knit'){
+        box(-8,-24,17,1,'#fff0c1')
+        for(let x=-6;x<=6;x+=6){
+          box(x-1,-21,3,1,cream)
+          box(x,-22,1,3,cream)
+          box(x+3,-21,1,1,gold)
+        }
+        box(-8,-18,17,1,'#f1bd84')
+      }
       if(outfit==='flight')box(-6,-24,13,12,'#faf1ea')
     }
     for(let d of [-1,1]){

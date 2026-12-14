@@ -23,31 +23,40 @@ function logo(){
   }))
 }
 logo()
+const launch=$('#launch')
+const portraitIndex=pages.length
+let launchedAt=null
 function go(n){
   showMixer(false)
   dialog.close()
-  page=n<0||n>=pages.length?-1:n
+  page=n<0||n>portraitIndex?-1:n
+  const portrait=page===portraitIndex
+  $('#stage').classList.toggle('portrait',portrait)
+  launchedAt=null
   const p=pages[page]
-  reader.hidden=!p
-  $('#home').hidden=!!p
+  launch.hidden=p?.mode!=='fire'
+  reader.hidden=page<0
+  $('#home').hidden=page>=0
   if(p){
     bookmark=page
     try{localStorage.setItem('year26-scene',p.mode+'|'+p.date)}catch{}
     $('#chapter').textContent='☰　'+p.month+'　·　'+(p.i+1)+' / '+p.count
     $('article small').textContent=p.date
     $('article p').textContent=p.text
-    $('#forward').setAttribute('aria-label',page===pages.length-1?'К началу':'Дальше')
+    $('#forward').setAttribute('aria-label',page===pages.length-1?'Семейный портрет':p.mode==='fire'?'Запустить салют':'Дальше')
   }else{
     play.textContent=bookmark?'Продолжить':'Начать'
     $('#restart').hidden=bookmark===0
   }
   start=performance.now()
   last=-100
-  engine?.setScene(p?.mode||'title')
+  engine?.setScene(portrait?'last':p?.mode||'title')
 }
 function frame(now){
   if(now-last>=40){
-    scene(pages[page]?.mode||'title',Math.max(0,now-start)/1000)
+    const mode=page===portraitIndex?'portrait':pages[page]?.mode||'title'
+    const elapsed=launchedAt===null?null:Math.max(0,now-launchedAt)/1000
+    scene(mode,Math.max(0,now-start)/1000,elapsed)
     last=now
   }
   requestAnimationFrame(frame)
@@ -70,9 +79,20 @@ $('#backHome').onclick=()=>go(-1)
 $('#close').onclick=()=>dialog.close()
 play.onclick=()=>go(bookmark)
 $('#restart').onclick=()=>go(0)
+function advance(){
+  if(!launch.hidden){
+    launchedAt=performance.now()
+    launch.hidden=true
+    $('#forward').setAttribute('aria-label','Дальше')
+    engine?.salute()
+    return
+  }
+  go(page+1)
+}
 reader.onclick=e=>{
   const b=e.target.closest('button')
-  if(b!==$('#chapter'))go(page+(b===$('#previous')?-1:1))
+  if(b===$('#previous'))go(page-1)
+  else if(b!==$('#chapter'))advance()
 }
 const mixer=$('#mixer'),musicLevel=$('#music'),effectsLevel=$('#effects')
 let ac,engine
@@ -92,7 +112,7 @@ function unlock(){
   if(!engine){
     ac=new AudioContext()
     engine=createSoundscape(ac)
-    engine.setScene(pages[page]?.mode||'title')
+    engine.setScene(page===portraitIndex?'last':pages[page]?.mode||'title')
     setInterval(engine.tick,100)
     syncAudio()
   }
@@ -131,7 +151,10 @@ document.addEventListener('keydown',e=>{
   else if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){
     if(['Enter',' '].includes(e.key)&&e.target.closest('button')&&e.target.matches(':focus-visible'))return
     e.preventDefault()
-    if(page>=0)go(page+(e.key==='ArrowLeft'?-1:1))
+    if(page>=0){
+      if(e.key==='ArrowLeft')go(page-1)
+      else advance()
+    }
     else if(e.key!=='ArrowLeft')go(bookmark)
   }
 })

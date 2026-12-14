@@ -154,14 +154,10 @@ function createSoundscape(ctx){
     const age=now-started
     let what=eventIndex?repeat[soundscapes[mode]]:accents[mode]
     let spacing=11+Math.random()*10,volume=eventIndex?.52:.94
-    if(mode==='fire'){
-      what='boom';volume=eventIndex<4?.9:.44
-      spacing=eventIndex<4?1.2:3.6
-    }else if(mode==='train')spacing=2.6+Math.random()*1.7
+    if(mode==='train')spacing=2.6+Math.random()*1.7
     else if(mode==='cards'&&eventIndex<3){what='paper';spacing=1.01}
     else if(mode==='race')spacing=5.33
     else if(mode==='title')what=null
-    if(mode==='fire'&&!eventIndex)effect(sceneBus,'snow',started+.09,.48)
     if((mode==='rolls'||mode==='home')&&eventIndex===0)effect(sceneBus,'porcelain',started+2.25,.62)
     if(mode==='cable'&&eventIndex===0)effect(sceneBus,'pass',started+2.3,.46)
     if(mode==='wall'&&!eventIndex)effect(sceneBus,'snow',started+1.6,.38)
@@ -199,5 +195,10 @@ function createSoundscape(ctx){
     glide(music,m,.06);glide(fx,e,.06);glide(master,on?.76:0,on?.13:.028)
     if(on)tick()
   }
-  return {setScene,levels,tick}
+  function salute(){
+    if(mode!=='fire')return
+    const launchTime=ctx.currentTime
+    for(const delay of fireworkTimes)effect(sceneBus,'boom',launchTime+delay+.62,.77)
+  }
+  return {setScene,levels,tick,salute}
 }
