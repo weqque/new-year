@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш год · 2026</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="stage">
+<canvas width="480" height="270" aria-hidden="true"></canvas>
+<section id="home">
+<div id="year">✦　 2 0 2 6　 ✦</div>
+<h1><canvas id="logo" width="172" height="35" aria-label="Наш год"></canvas></h1>
+<p>Маме, папе и Марьяше</p>
+<button id="play">Начать</button>
+<button id="library">Воспоминания</button>
+</section>
+<nav><button id="sound" aria-label="Звук" title="Звук"></button><button id="full" aria-label="Во весь экран" title="Во весь экран"></button></nav>
+<section id="reader" hidden>
+<button id="chapter"></button>
+<article aria-live="polite">
+<button id="previous" aria-label="Назад">‹</button>
+<div><small></small><p></p></div>
+<button id="forward" aria-label="Дальше">›</button>
+</article></section>
+<dialog><header><button id="backHome">К началу</button><h2>Воспоминания</h2><button id="close" aria-label="Закрыть">×</button></header><div id="list"></div></dialog>
+</main>
+<script src="art.js"></script><script src="places.js"></script><script src="audio.js"></script>
+<script src="private/story.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,94 @@
+'use strict'
+const pages=story.flatMap(([month,name,items],ch)=>items.map(([mode,date,text],i)=>({mode,date,text,ch,month,i,count:items.length})))
+const dialog=$('dialog'),play=$('#play'),reader=$('#reader')
+let page=-1,start=0,last=-100,bookmark=0,sound=true
+try{bookmark=Number(localStorage.getItem('year26'))||0}catch{}
+if(!pages[bookmark])bookmark=0
+function logo(){
+  const g=$('#logo').getContext('2d')
+  const glyphs=[[17,17,17,31,17,17,17],[14,17,17,31,17,17,17],[21,21,21,21,21,21,31],[],[31,16,16,16,16,16,16],[14,17,17,17,17,17,14],[14,10,10,10,10,31,17]]
+  for(let layer=0;layer<3;layer++)glyphs.forEach((rows,i)=>rows.forEach((bits,y)=>{
+    for(let j=0;j<5;j++)if(bits&(16>>j)){
+      g.fillStyle=layer===0?'#16122e':layer===1?'#a95339':['#ffffff','#fffbe1','#fff1c5','#ffe6a4','#ffda86','#ffcc72','#ffbb64'][y]
+      const x=7+24*i+4*j
+      if(!layer)g.fillRect(x-1,y*4,6,9)
+      else g.fillRect(x,y*4+(layer===1?4:1),4,4)
+    }
+  }))
+}
+logo()
+function go(n){
+  dialog.close()
+  page=n<0||n>=pages.length?-1:n
+  const p=pages[page]
+  reader.hidden=!p
+  $('#home').hidden=!!p
+  if(p){
+    bookmark=page
+    try{localStorage.setItem('year26',String(page))}catch{}
+    $('#chapter').textContent='☰　'+p.month+'　·　'+(p.i+1)+' / '+p.count
+    $('article small').textContent=p.date
+    $('article p').textContent=p.text
+    $('#forward').setAttribute('aria-label',page===pages.length-1?'К началу':'Дальше')
+  }else play.textContent=bookmark?'Продолжить':'Начать'
+  start=performance.now()
+  last=-100
+  ambience(sound&&p?p.mode:null)
+}
+function frame(now){
+  if(now-last>=40){
+    scene(pages[page]?.mode||'title',Math.max(0,now-start)/1000)
+    last=now
+  }
+  requestAnimationFrame(frame)
+}
+function library(){
+  Array.from($('#list').children).forEach((el,i)=>el.classList.toggle('current',i===pages[page]?.ch))
+  dialog.showModal()
+}
+story.forEach(([month,name],ch)=>{
+  const btn=document.createElement('button'),tag=document.createElement('small')
+  tag.textContent=month
+  btn.append(tag,name)
+  btn.onclick=()=>go(pages.findIndex(p=>p.ch===ch))
+  $('#list').append(btn)
+})
+$('#library').onclick=library
+$('#chapter').onclick=library
+$('#backHome').onclick=()=>go(-1)
+$('#close').onclick=()=>dialog.close()
+play.onclick=()=>go(bookmark)
+reader.onclick=e=>{
+  const b=e.target.closest('button')
+  if(b!==$('#chapter'))go(page+(b===$('#previous')?-1:1))
+}
+function soundIcon(){
+  $('#sound').textContent=sound?'♫':'×'
+  $('#sound').setAttribute('aria-pressed',String(sound))
+}
+soundIcon()
+$('#sound').onclick=()=>{
+  sound=!sound
+  soundIcon()
+  ambience(sound?pages[page]?.mode:null)
+}
+$('#full').textContent='⛶'
+$('#full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  }catch{$('#full').title='Используйте полноэкранный режим браузера'}
+}
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(e.key==='Escape'&&page>=0)library()
+  else if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){
+    if(['Enter',' '].includes(e.key)&&e.target.closest('button')&&e.target.matches(':focus-visible'))return
+    e.preventDefault()
+    if(page>=0)go(page+(e.key==='ArrowLeft'?-1:1))
+    else if(e.key!=='ArrowLeft')go(bookmark)
+  }
+})
+document.addEventListener('click',e=>e.target.closest('button')?.blur())
+go(-1)
+requestAnimationFrame(frame)
