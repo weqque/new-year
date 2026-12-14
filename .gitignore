@@ -1,0 +1,20 @@
+# Family materials and local builds
+/photo-video/
+/private/
+/dist/
+/BRIEF.md
+/CHRONOLOGY.md
+/PLAN.md
+/graphify-out/
+
+# Visual reference materials
+/sample/
+/Atlas.html
+/MEMORY-SAVE.md
+
+# Local files and dependencies
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
