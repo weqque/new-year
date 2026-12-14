@@ -38,8 +38,9 @@ function table(y,food,t){
   box(38,y,404,77,'#43233b');box(42,y+2,396,47,'#864a43')
   for(let i=0;i<6;i++){box(43,y+3+i*8,394,1,'#b47656');box(42+i*67,y+1,2,47,'#633842')}
   }
-  for(let i=0;i<6;i++){
-    const x=75+i*66
+  if(food==='rolls')settings(y)
+  for(let i=0;i<(food==='rolls'?4:6);i++){
+    const x=food==='rolls'?99+i*94:75+i*66
     oval(x,y+30,22,9,'#db876f');oval(x,y+28,22,9,stone?'#e4b7ac':'#ffdfb2');oval(x,y+28,17,6,stone?'#ae757b':'#f4af8f')
   }
   if(food==='cards'){
@@ -52,7 +53,7 @@ function table(y,food,t){
   for(let i=0;i<5;i++){
     const x=105+i*67
     if(food==='rolls'){
-      const top=y-8-r(Math.max(0,1.3+i*.3-t)*45)
+      const top=y+2+r(Math.max(0,1.1+i*.3-t)*47)
       if(t<.2+i*.3)continue
       box(x-27,top,55,23,ink)
       for(let j=0;j<10;j++){
@@ -113,35 +114,16 @@ function city(t,type){
     for(let j=y+4;j<150;j+=6)for(let k=0;k<2;k++)box(x+3+k*7,j,4,2,rand(3)?'#736689':gold)
     if(wet)box(x,y,2,135-y,i%2?'#ee649b':'#75d9ea')
   }
+  if(wet)skyline(t)
   fade(139,131,wet?'4f386e':'a06154','17213c')
   if(wet){
     line(359,14,359,138,'#df9fbd',4)
     for(const y of [55,101]){oval(361,y,10,11,'#ec4990');box(352,y-1,19,3,'#ffd9cf');glow(361,y,25,'#fe56ada6')}
     for(let i=0;i<450;i++)box(rand(480),140+rand(58),rand(11)+2,1,['#da68b2a1','#96dfff82','#ffd68291'][rand(3)])
   }
-  if(type==='tomsk'){
-    for(let x=0;x<480;x+=26)pine(x,163,50+rand(56),true)
-    box(94,59,292,40,'#1d474c');label('ТОМСК',240,64,28,cream)
-  }
 }
 function label(text,x,y,size,c){
   ctx.fillStyle=c;ctx.font='bold '+size+'px Verdana';ctx.textBaseline='top';ctx.textAlign='center';ctx.fillText(text,x,y)
-}
-function cats(t){
-  kitchenView('cats',t);box(118,17,236,163,'#81485b');box(124,21,224,142,'#c58183')
-  for(let i=0;i<9;i++)line(124+i*25,22,161+i*25,160,'#e3a18f',2)
-  for(let i=0;i<9;i++)line(158+i*24,22,125+i*24,160,'#976276',2)
-  box(106,125,258,64,'#a55a73')
-  for(let k=0;k<2;k++){
-    const x=187+k*97,y=122+r(sin(t*2+k)),fur=k?'#422d32':'#ede8d6',spots=k?'#694236':'#62647a'
-    oval(x,y,62,38,ink);oval(x,y,60,36,fur);oval(x-15,y-11,39,22,spots)
-    oval(x-16,y+22,34,10,spots)
-    const head=x+(k?-19:19)
-    for(let d of [-1,1])for(let i=0;i<22;i++)box(head+d*18-i/2,y-39+i,i+1,1,spots)
-    oval(head,y-4,30,24,fur)
-    for(let d of [-1,1]){line(head+d*7,y-4,head+d*15,y-6,k?cream:ink,2);line(head+d*14,y+3,head+d*31,y+5,'#ffdeb9')}
-    box(head-2,y,5,3,'#e1847c')
-  }
 }
 function scene(mode,t){
   seed=187
@@ -149,7 +131,7 @@ function scene(mode,t){
     case 'title':case 'fire':outside(t,mode);break
     case 'home':
       kitchenView(mode,t);family(243,164,1.59,t,'cafe');table(146,'home',t)
-      dog(41,207,1.7,t)
+      dog(41,207,1.7,t);kitty(381,202,.65,t,false,false);kitty(437,202,.63,t,true,false)
       break
     case 'sing':singing(t);break
     case 'cards':case 'feast':case 'musicTV':meal(t,mode);break
@@ -172,10 +154,9 @@ function scene(mode,t){
     case 'trail':september(t);break
     case 'rain':case 'bund':shanghai(t,mode==='bund');break
     case 'kiss':birthday(t);break
-    case 'tomsk':city(t,mode);family(235,190,1.5,t,'late',[1,0,2]);break
-    case 'car':
-      mountain(t);wheels(268,178,'car',1.64);person(2,156,182,1.6,t,false)
-      box(158,128,26,24,'#394859');line(179,130,194,144,ink,3);if(t>1)oval(193,145+Math.min(36,(t-1)*36),2,3,'#ffde88');break
+    case 'arrival':case 'tomsk':case 'farewell':tomsk(t,mode);break
+    case 'car':yard(t);break
+    case 'kittens':catPortrait(t);break
     case 'pup':
       mountain(t)
       for(let j=0;j<84;j++)oval(rand(480),140+rand(56),4,2,['#9a4935','#e3a342','#f7d076'][j%3])
@@ -184,16 +165,7 @@ function scene(mode,t){
     case 'cats':cats(t);break
     case 'cab':truck(t);break
     case 'pencil':workshop(t);break
-    case 'gift':case 'console':
-      tvView(t,mode);family(210,196,1.72,t,'cafe',[1,0,2])
-      box(320,118,82,60,'#fbedd9');box(320,118,82,6,'#3555b4');label('PS5',361,137,16,ink)
-      break
-    case 'draw':
-      sofaView(t,false);family(237,167,1.7,t,false,[2,3])
-      oval(209,78,24,14,'#dbc3ab');box(182,76,52,10,'#e7d6bf')
-      box(203,132,100,51,cream);box(208,136,90,42,'#93c4ce')
-      for(let j=0;j<90;j++)box(208+j,156+sin(j*.11)*6,1,16,'#668440')
-      pine(269,171,31,false);break
+    case 'gift':case 'console':present(t,mode);break
     case 'karaoke':mirrorNight(t);break
     case 'sweater':fitting(t);break
     case 'plate':stopover(t);break

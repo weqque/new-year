@@ -95,6 +95,7 @@ function person(id,x,y,scale,t,winter=true,pose=0){
       if(outfit==='flight')box(-6,-24,13,12,'#faf1ea')
     }
     for(let d of [-1,1]){
+      if(pose===3&&d===1)continue
       const raised=pose===1&&d===1
       const end=raised?-33:-15
       line(d*9-3,-25,d*13-3,end,ink,7)
@@ -176,15 +177,15 @@ function dog(x,y,s,t,turn=0){
 function family(x,y,s,t,winter=true,ids=[0,1,2,3],pose=0){
   ids.forEach((id,i)=>person(id,x+(i-(ids.length-1)/2)*33*s,y,s,t,winter,pose))
 }
-function pine(x,y,h,snow=true,festive=false){
+function pine(x,y,h,snow=true,festive=false,green=false){
   box(x-2,y-h*.8,4,h*.8,'#292035')
   for(let j=7;j>=1;j--){
     let w=h*(.055+j*.029),tip=y-h+j*h*.091
     for(let i=0;i<h*.24;i++){
       const b=r((i/(h*.24))*w)+rand(3)
-      box(x-b,tip+i,2*b+1,1,i<h*.17?'#174054':'#102338')
+      box(x-b,tip+i,2*b+1,1,green?(i<h*.17?'#1e5139':'#103727'):i<h*.17?'#174054':'#102338')
       if(snow&&i<h*.15)box(x-b,tip+i,b+rand(4),1,i<h*.09?'#a3c4df':'#517ca5')
-      if(i%4===0)box(x+b/3,tip+i,b*.55,1,'#336073')
+      if(i%4===0)box(x+b/3,tip+i,b*.55,1,green?'#47734d':'#336073')
     }
     if(festive)for(let k=0;k<j+2;k++){
       const px=x-w*.82+rand(w*1.6),py=tip+h*.15+rand(h*.06)

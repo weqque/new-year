@@ -5,7 +5,9 @@ let page=-1,start=0,last=-100,bookmark=0,sound=true
 try{
   const key=localStorage.getItem('year26-scene')
   const legacy=Number(localStorage.getItem('year26'))||0
-  bookmark=key?pages.findIndex(p=>p.mode+'|'+p.date===key):legacy<24?legacy:Math.max(24,legacy-2)
+  const oldPage=legacy<24?legacy:Math.max(24,legacy-2)
+  bookmark=key?pages.findIndex(p=>p.mode+'|'+p.date===key):oldPage+(oldPage>=38?1:0)
+  if(key&&bookmark<0&&key.startsWith('draw|'))bookmark=pages.findIndex(p=>p.mode==='arrival')
 }catch{}
 if(!pages[bookmark])bookmark=0
 function logo(){

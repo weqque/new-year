@@ -69,12 +69,7 @@ function cabin(t){
   }
   person(0,172,220,2.48,t,'flight',2);person(3,307,213,2.6,t,'flight',2)
   box(78,188,323,14,'#9394a2');box(78,188,323,4,'#ddd8ce')
-  const u=Math.min(1,t/1.5)
-  for(let i=0;i<26;i++){
-    const dx=sin(u*PI)*i*.38
-    box(199+dx,187-i,23,1,'#fff2dd');if(i<19)box(201+dx,187-i,19,1,'#ff8728')
-  }
-  if(u>.3)oval(208+u*79,164-sin(u*PI)*33+5*u,2,3,'#f9821c')
+  juiceSpill(t)
 }
 function barbecue(t){
   fade(0,195,'2c2732','896346')
@@ -130,6 +125,7 @@ function bay(t,cable){
   fade(119,151,'32799b','5adacf')
   for(let i=0;i<530;i++)box(rand(480)+sin(t+i)*4,120+rand(108),2+rand(10),1,'#acfff7a6')
   if(cable){
+    bayTraffic(t)
     label('VINPEARL',362,71,13,'#264553');label('VINPEARL',361,70,13,'#fffada')
     // Both carrier positions and support heights come from the cable curve.
     const posts=[[-52,-23,239],[103,39,193],[233,64,151],[309,81,131],[478,111,120]]
@@ -234,11 +230,7 @@ function park(t){
     box(x,132,5,34,'#35253b');oval(x+2,129,5,6,cream);glow(x,130,21,'#ffd262b0')
   }
   crowd(t,167,15)
-  box(386,127,68,46,'#fff1c8');box(393,132,54,24,'#534262')
-  for(let i=0;i<8;i++)box(380+i*10,120,10,12,i%2?'#f4909f':cream)
-  box(382,155,76,6,'#d26574');label('ICE CREAM',420,162,8,'#903e57')
-  poly('#d79651',408,104,432,104,420,122)
-  oval(420,101,12,10,'#ffc6d0');oval(417,95,8,6,cream)
+  iceCart(t)
   family(236,199,1.65,t,'park')
 }
 function scooters(t){
@@ -261,7 +253,8 @@ function scooters(t){
   }
   box(0,140,480,13,'#c79972');box(0,153,480,117,'#504c58')
   for(let i=0;i<8;i++)box(80*i-r(t*130)%80,193,40,3,'#ffc471')
-  traffic(535-t*82%600,151,.84,-1,'#e5e3ca')
+  crowd(t,141,16)
+  for(let j=0;j<4;j++)traffic(543-(t*88+j*167)%668,152,.72,-1,['#e5e3ca','#b5443d','#398b90','#44485b'][j])
   for(let j=0;j<2;j++){
     const x=144+j*180+sin(t+j)*8,y=175+j*6
     oval(x,y+12,65,4,'#292537')
@@ -285,16 +278,18 @@ function scooters(t){
     line(x+28,y-16,x+41,y-18,c,4);line(x+41,y-18,x+49,y-14,c,4)
   }
 }
-function quad(x,y,s,t,riders){
+function quad(x,y,s,t,riders,spin=0){
   if(riders){
     person(2,x-34,y-41,1.88,t,'trail')
     person(0,x+27,y-42,1.88,t,'trail')
     oval(x-34,y-141,33,12,'#293043');box(x-63,y-138,63,8,'#151826')
     box(x-53,y-136,39,2,'#b59254')
-    oval(x+27,y-143,31,14,'#52595b')
-    box(x-4,y-144,62,7,'#a8b2ae')
-    for(let d of [-1,1])box(x+27+25*d-3,y-137,8,35,'#262a36')
-    oval(x+27,y-99,21,9,'#292e38');box(x+14,y-102,27,3,'#485259')
+    const maskY=y+r(sin(t*2)*.7)*1.88
+    oval(x+27,maskY-141,32,14,'#52595b')
+    box(x-4,maskY-144,62,7,'#a8b2ae')
+    for(let d of [-1,1])box(x+27+25*d-3,maskY-137,8,39,'#262a36')
+    oval(x+27,maskY-95,24,11,'#292e38')
+    for(let j=0;j<3;j++)box(x+14+j*2,maskY-101+4*j,27-j*4,2,'#626974')
   }
   at(x,y,s,()=>{
     oval(0,0,61,6,'#20264166')
@@ -306,9 +301,9 @@ function quad(x,y,s,t,riders){
     for(let d of [-1,1]){
       const a=d*35
       oval(a,-15,17,17,'#171922')
-      for(let j=0;j<16;j++)box(a+16*cos(j*PI/8)-2,-17+16*sin(j*PI/8),5,5,'#252633')
+      for(let j=0;j<16;j++)box(a+16*cos(j*PI/8+spin)-2,-17+16*sin(j*PI/8+spin),5,5,'#252633')
       oval(a,-15,12,12,'#393a46');oval(a,-15,9,9,ink)
-      for(let j=0;j<6;j++)line(a,-15,a+cos(j*PI/3)*8,-15+sin(j*PI/3)*8,'#929296',2)
+      for(let j=0;j<6;j++)line(a,-15,a+cos(j*PI/3+spin)*8,-15+sin(j*PI/3+spin)*8,'#929296',2)
       oval(a,-15,4,4,'#53525a')
       line(a-20,-24,a-13,-34,'#47505b',4);box(a-12,-34,24,4,'#47505b');line(a+11,-34,a+19,-24,'#47505b',4)
     }
@@ -336,13 +331,14 @@ function snowTrip(t,rescue){
     line(x,154,x+4,y,'#504559',2)
     for(let d of [-1,1])line(x+2,126,x+17*d,y+4,'#635469')
   }
-  if(!rescue)person(0,212,136,1.91,t,true)
-  quad(rescue?133:228,186,rescue?1.52:1.93,t,false)
+  const sink=rescue?0:Math.min(1,t/3)*13
+  if(!rescue)person(0,212,129+sink,1.91,t,true)
+  quad(rescue?133:228,181+sink,rescue?1.52:1.93,t,false,rescue?0:5*t+sin(t*4)*.5)
   for(let i=0;i<70;i++){
     const x=(rescue?133:228)-94+rand(190),y=169+rand(24)
     oval(x,y+3,14,7,'#bdcce6');oval(x,y,14,7,'#eef4ff')
   }
-  if(!rescue)return
+  if(!rescue){snowSpray(t);return}
   const x=385+Math.max(0,1-t*.54)*177
   at(x,174,1.25,()=>{
     oval(-16,-7,34,10,ink)
